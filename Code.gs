@@ -1,6 +1,6 @@
 const ADMIN_KEY = 'CHANGE-ME-123';
 const GEMINI_KEY = ''; // اختياري: مفتاح Gemini المجاني من aistudio.google.com لتفعيل الذكاء الاصطناعي (تحويل الملفات والمساعد)
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-flash-latest';
 // اختياري: لربط جدول موجود ضع معرّفه هنا (الجزء بين /d/ و /edit في رابط الجدول)
 const SHEET_ID = '';
 
@@ -88,15 +88,21 @@ function doPost(e) {
 
 function ai_(prompt) {
   if (!GEMINI_KEY) return { ok: false, error: 'لم يُضبط مفتاح Gemini في السطر الثاني' };
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(GEMINI_KEY);
-  const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.4 } }) });
-  let j; try { j = JSON.parse(r.getContentText()); } catch (x) { return { ok: false, error: 'رد غير مفهوم من Gemini' }; }
-  if (j.error) return { ok: false, error: String(j.error.message || 'خطأ Gemini').slice(0, 200) };
-  const c = j.candidates && j.candidates[0], parts = (c && c.content && c.content.parts) || [];
-  const text = parts.map(p => p.text || '').join('');
-  return text ? { ok: true, text: text } : { ok: false, error: 'لم يرجع Gemini نصاً' };
+  let last = 'خطأ Gemini';
+  for (const m of [GEMINI_MODEL, 'gemini-2.5-flash']) {
+    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': GEMINI_KEY },
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.4 } }) });
+    let j; try { j = JSON.parse(r.getContentText()); } catch (x) { last = 'رد غير مفهوم من Gemini'; continue; }
+    if (j.error) { last = String(j.error.message || last).slice(0, 200); if (r.getResponseCode() === 404) continue; return { ok: false, error: last }; }
+    const c = j.candidates && j.candidates[0], parts = (c && c.content && c.content.parts) || [];
+    const text = parts.map(p => p.text || '').join('');
+    return text ? { ok: true, text: text } : { ok: false, error: 'لم يرجع Gemini نصاً' };
+  }
+  return { ok: false, error: last };
 }
+
+function testGemini() { Logger.log(JSON.stringify(ai_('أعد JSON فقط: {"ok":"نعم"}'))); }
 
 function players_(withData) {
   const v = tab_('المتعلمون', P_HEAD).getDataRange().getValues(), out = [];
