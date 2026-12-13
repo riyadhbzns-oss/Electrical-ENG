@@ -1,4 +1,6 @@
 const ADMIN_KEY = 'CHANGE-ME-123';
+const GEMINI_KEY = ''; // اختياري: مفتاح Gemini المجاني من aistudio.google.com لتفعيل الذكاء الاصطناعي (تحويل الملفات والمساعد)
+const GEMINI_MODEL = 'gemini-2.5-flash';
 // اختياري: لربط جدول موجود ضع معرّفه هنا (الجزء بين /d/ و /edit في رابط الجدول)
 const SHEET_ID = '';
 
@@ -10,7 +12,7 @@ function setup() { Logger.log('جدول ورشة الكهربائي: ' + book_()
 
 function doGet(e) {
   const p = (e && e.parameter) || {}, a = String(p.action || '');
-  if (a === 'config') return out_({ ok: true, cfg: getCfg_(0) });
+  if (a === 'config') return out_({ ok: true, cfg: getCfg_(0), ai: !!GEMINI_KEY });
   if (a === 'ver') return out_({ ok: true, ver: 1, sheet: book_().getName() });
   if (a === 'check') return out_({ ok: String(p.key || '') === ADMIN_KEY });
   if (a === 'restore') {
@@ -32,6 +34,10 @@ function doGet(e) {
 
 function doPost(e) {
   const d = JSON.parse((e.postData && e.postData.contents) || '{}');
+  if (String(d.type) === 'ai') {
+    if (String(d.key || '') !== ADMIN_KEY) return out_({ ok: false, error: 'key' });
+    return out_(ai_(String(d.prompt || '').slice(0, 60000)));
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -78,6 +84,18 @@ function doPost(e) {
     }
     return out_({ ok: false, error: 'type' });
   } finally { lock.releaseLock(); }
+}
+
+function ai_(prompt) {
+  if (!GEMINI_KEY) return { ok: false, error: 'لم يُضبط مفتاح Gemini في السطر الثاني' };
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(GEMINI_KEY);
+  const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.4 } }) });
+  let j; try { j = JSON.parse(r.getContentText()); } catch (x) { return { ok: false, error: 'رد غير مفهوم من Gemini' }; }
+  if (j.error) return { ok: false, error: String(j.error.message || 'خطأ Gemini').slice(0, 200) };
+  const c = j.candidates && j.candidates[0], parts = (c && c.content && c.content.parts) || [];
+  const text = parts.map(p => p.text || '').join('');
+  return text ? { ok: true, text: text } : { ok: false, error: 'لم يرجع Gemini نصاً' };
 }
 
 function players_(withData) {

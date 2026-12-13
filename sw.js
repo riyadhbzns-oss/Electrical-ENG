@@ -1,5 +1,5 @@
-const CACHE='electric-v2';
-const FILES=['./','./index.html','./engine.js?v=2','./questions.js?v=2','./content.js?v=2','./app.js?v=2','./manifest.webmanifest','./icon-192.png'];
+const CACHE='electric-v3';
+const FILES=['./','./index.html','./engine.js?v=3','./questions.js?v=3','./content.js?v=3','./i18n.js?v=3','./app.js?v=3','./manifest.webmanifest','./icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('electric-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;

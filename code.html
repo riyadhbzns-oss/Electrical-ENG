@@ -10,12 +10,15 @@ textarea{width:100%;height:260px;direction:ltr;font:12px/1.4 monospace;border:2p
 <li>افتح <b>script.google.com</b> واضغط <b>New project</b> (مشروع جديد، وليس مشروع الإنجليزية).</li>
 <li>احذف الكود الموجود والصق الكود المنسوخ.</li>
 <li>في <b>السطر الأول</b> غيّر <b>CHANGE-ME-123</b> إلى كلمة مرور المسؤول التي تريدها.</li>
+<li><b>اختياري (للذكاء الاصطناعي):</b> من <b>aistudio.google.com</b> اضغط <b>Get API key</b> ← Create API key، وضع المفتاح بين علامتي التنصيص في <b>السطر الثاني</b> (GEMINI_KEY). يفعّل تحويل الملفات إلى دروس واختبارات والمساعد الذكي.</li>
 <li>اضغط حفظ، ثم اختر الدالة <b>setup</b> واضغط <b>Run</b> ووافق على الصلاحيات (ينشئ الجدول).</li>
 <li>اضغط <b>Deploy ← New deployment</b>، النوع <b>Web app</b>، Execute as: <b>Me</b>، Who has access: <b>Anyone</b>، ثم Deploy.</li>
 <li>انسخ رابط <b>Web app URL</b> (ينتهي بـ /exec) وأرسله لـ Claude ليضعه في التطبيق.</li>
 </ol>
 <p class="n">عند تحديث الكود لاحقاً: Deploy ← Manage deployments ← ✏️ ← Version: New version. لا تستخدم New deployment لأنه يغيّر الرابط.</p>
 <textarea id="c" readonly>const ADMIN_KEY = &#x27;CHANGE-ME-123&#x27;;
+const GEMINI_KEY = &#x27;&#x27;; // اختياري: مفتاح Gemini المجاني من aistudio.google.com لتفعيل الذكاء الاصطناعي (تحويل الملفات والمساعد)
+const GEMINI_MODEL = &#x27;gemini-2.5-flash&#x27;;
 // اختياري: لربط جدول موجود ضع معرّفه هنا (الجزء بين /d/ و /edit في رابط الجدول)
 const SHEET_ID = &#x27;&#x27;;
 
@@ -27,7 +30,7 @@ function setup() { Logger.log(&#x27;جدول ورشة الكهربائي: &#x27;
 
 function doGet(e) {
   const p = (e &amp;&amp; e.parameter) || {}, a = String(p.action || &#x27;&#x27;);
-  if (a === &#x27;config&#x27;) return out_({ ok: true, cfg: getCfg_(0) });
+  if (a === &#x27;config&#x27;) return out_({ ok: true, cfg: getCfg_(0), ai: !!GEMINI_KEY });
   if (a === &#x27;ver&#x27;) return out_({ ok: true, ver: 1, sheet: book_().getName() });
   if (a === &#x27;check&#x27;) return out_({ ok: String(p.key || &#x27;&#x27;) === ADMIN_KEY });
   if (a === &#x27;restore&#x27;) {
@@ -49,6 +52,10 @@ function doGet(e) {
 
 function doPost(e) {
   const d = JSON.parse((e.postData &amp;&amp; e.postData.contents) || &#x27;{}&#x27;);
+  if (String(d.type) === &#x27;ai&#x27;) {
+    if (String(d.key || &#x27;&#x27;) !== ADMIN_KEY) return out_({ ok: false, error: &#x27;key&#x27; });
+    return out_(ai_(String(d.prompt || &#x27;&#x27;).slice(0, 60000)));
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -95,6 +102,18 @@ function doPost(e) {
     }
     return out_({ ok: false, error: &#x27;type&#x27; });
   } finally { lock.releaseLock(); }
+}
+
+function ai_(prompt) {
+  if (!GEMINI_KEY) return { ok: false, error: &#x27;لم يُضبط مفتاح Gemini في السطر الثاني&#x27; };
+  const url = &#x27;https://generativelanguage.googleapis.com/v1beta/models/&#x27; + GEMINI_MODEL + &#x27;:generateContent?key=&#x27; + encodeURIComponent(GEMINI_KEY);
+  const r = UrlFetchApp.fetch(url, { method: &#x27;post&#x27;, contentType: &#x27;application/json&#x27;, muteHttpExceptions: true,
+    payload: JSON.stringify({ contents: [{ role: &#x27;user&#x27;, parts: [{ text: prompt }] }], generationConfig: { responseMimeType: &#x27;application/json&#x27;, temperature: 0.4 } }) });
+  let j; try { j = JSON.parse(r.getContentText()); } catch (x) { return { ok: false, error: &#x27;رد غير مفهوم من Gemini&#x27; }; }
+  if (j.error) return { ok: false, error: String(j.error.message || &#x27;خطأ Gemini&#x27;).slice(0, 200) };
+  const c = j.candidates &amp;&amp; j.candidates[0], parts = (c &amp;&amp; c.content &amp;&amp; c.content.parts) || [];
+  const text = parts.map(p =&gt; p.text || &#x27;&#x27;).join(&#x27;&#x27;);
+  return text ? { ok: true, text: text } : { ok: false, error: &#x27;لم يرجع Gemini نصاً&#x27; };
 }
 
 function players_(withData) {

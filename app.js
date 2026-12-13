@@ -15,8 +15,8 @@ try{const o=JSON.parse(localStorage.getItem('ew3')||'{}');Object.assign(S,o);S.d
 const save=()=>{try{localStorage.setItem('ew3',JSON.stringify(S))}catch(e){}};
 
 /* ---------- config ---------- */
-const TABS=[['path','المسار'],['lab','المختبر'],['faults','الأعطال والتحديات'],['test','الاختبار'],['lessons','الدروس'],['calc','الحاسبات'],['field','خبرات ميدانية'],['mine','نتائجي']];
-const DEF_CFG={title:'ورشة الكهربائي',subtitle:'تعلّم الكهرباء بيدك: نظري وعملي',heroTitle:'تعلّم الكهرباء كما تُمارَس في الموقع',heroText:'مسار خطوة بخطوة، مختبر توصيل بمحاكاة حقيقية، أعطال تشخّصها بنفسك، وأكثر من 220 سؤالاً في كل مواضيع الكهرباء.',announce:'',accent:'#5b74f0',accent2:'#ffd88a',tabs:{},test:{n:20,pass:60,timer:false,ai:true},qs:[],hideQ:[],lessons:[],tips:[],css:'',log:[]};
+const TABS=[['path','المسار'],['lab','المختبر'],['laws','القوانين'],['faults','الأعطال والتحديات'],['test','الاختبار'],['lessons','الدروس'],['calc','الحاسبات'],['field','خبرات ميدانية'],['mine','نتائجي']];
+const DEF_CFG={title:'ورشة الكهربائي',subtitle:'تعلّم الكهرباء بيدك: نظري وعملي',heroTitle:'تعلّم الكهرباء كما تُمارَس في الموقع',heroTitleEn:'Learn electrical work the way it is done on site',heroTextEn:'A step-by-step path, a wiring lab with real simulation, faults to diagnose yourself, and easy-to-memorise formulas.',heroText:'مسار خطوة بخطوة، مختبر توصيل بمحاكاة حقيقية، أعطال تشخّصها بنفسك، وأكثر من 220 سؤالاً في كل مواضيع الكهرباء.',announce:'',accent:'#5b74f0',accent2:'#ffd88a',tabs:{},test:{n:20,pass:60,timer:false,ai:true},qs:[],hideQ:[],lessons:[],tips:[],css:'',log:[]};
 let CFG=clone(DEF_CFG);
 const okColor=c=>/^#[0-9a-fA-F]{6}$/.test(c||'');
 function applyCfg(){CFG=Object.assign(clone(DEF_CFG),CFG);CFG.test=Object.assign({},DEF_CFG.test,CFG.test||{});
@@ -24,18 +24,24 @@ function applyCfg(){CFG=Object.assign(clone(DEF_CFG),CFG);CFG.test=Object.assign
  $('#h1').textContent=CFG.title;$('#sub').textContent=CFG.subtitle;document.title=CFG.title;
  const r=document.documentElement.style;if(okColor(CFG.accent))r.setProperty('--blue',CFG.accent);if(okColor(CFG.accent2))r.setProperty('--yel',CFG.accent2);
  $('#cfgcss').textContent=String(CFG.css||'').replace(/<\/?style/gi,'');
- $$('nav button').forEach(b=>{const v=b.dataset.v;if(v==='admin')b.hidden=!OWNER;else if(v!=='home')b.hidden=CFG.tabs[v]===false})}
+ $$('nav button').forEach(b=>{const v=b.dataset.v;if(v==='admin')b.hidden=!(OWNER||MODE==='gas');else if(v!=='home')b.hidden=CFG.tabs[v]===false})}
 const allQ=()=>QB.concat(CFG.qs.filter(q=>q&&q.q&&q.a&&Array.isArray(q.w)).map(q=>Object.assign({},q,{custom:1}))).filter(q=>!CFG.hideQ.includes(q.id));
 const paras=t=>String(t||'').split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
-const allLessons=()=>LESSONS.concat(CFG.lessons.filter(l=>l&&l.t).map(l=>({id:l.id,t:l.t,top:l.top||'basics',custom:1,b:paras(l.b)})));
+const allLessons=()=>LESSONS.concat(CFG.lessons.filter(l=>l&&l.t).map(l=>({id:l.id,t:l.t,top:l.top||'basics',custom:1,lang:l.lang||'ar',qset:l.qset,b:mdLite(l.b)})));
+const lessonsFor=()=>LG()==='en'?LESSONS.map(l=>Object.assign({},l,LESSONS_EN[l.id]||{})).concat(allLessons().filter(l=>l.custom&&l.lang==='en')):allLessons().filter(l=>!l.custom||l.lang!=='en');
 const allTips=()=>FIELD.concat(CFG.tips.filter(t=>t&&t.t&&Array.isArray(t.items)).map(t=>[t.t,t.items,1]));
 const topicName=t=>(TOPICS.find(x=>x[0]===t)||[t,t])[1];
+const LG=()=>S.lang==='en'?'en':'ar',TX=()=>I18N[LG()];
+const lvName=i=>LG()==='en'?LEVELS_EN[i]:LEVELS[i][1];
+const tpN=t=>LG()==='en'?(TOPICS_EN[t]||t):topicName(t);
+function setDir(){const en=LG()==='en'&&['home','path','lessons','laws'].includes(S.view)&&S.view!=='lab';document.documentElement.dir=en?'ltr':'rtl';document.documentElement.lang=en?'en':'ar'}
+function mdLite(t){const out=[];let ul=false;String(t||'').split('\n').forEach(l=>{const x=l.trim();if(/^[-•*]\s+/.test(x)){if(!ul){out.push('<ul>');ul=true}out.push('<li>'+esc(x.replace(/^[-•*]\s+/,''))+'</li>');return}if(ul){out.push('</ul>');ul=false}if(!x)return;if(/^#{1,3}\s/.test(x))out.push('<h4 style="margin:12px 0 4px">'+esc(x.replace(/^#+\s*/,''))+'</h4>');else if(/^\d+[.)]\s/.test(x))out.push('<p><b>'+esc(x.match(/^\d+[.)]/)[0])+'</b> '+esc(x.replace(/^\d+[.)]\s*/,''))+'</p>');else out.push('<p>'+esc(x)+'</p>')});if(ul)out.push('</ul>');return out.join('')}
 
 /* ---------- online ---------- */
-let db=null,user=null,uid=null,OWNER=false,ONLINE=false,ME=null,SAMPLE=null,MODE='none',AKEY='';
+let db=null,user=null,uid=null,OWNER=false,ONLINE=false,ME=null,SAMPLE=null,MODE='none',AKEY='',SRV_AI=false;
 const ENDPOINT=String(window.EW_ENDPOINT||'').startsWith('https://')?window.EW_ENDPOINT:'';
 async function gget(a,p={}){const q=Object.entries(p).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');const r=await timeout(fetch(ENDPOINT+'?action='+a+(q?'&'+q:'')),15000);return r.json()}
-async function gpost(o,ka){try{const r=await timeout(fetch(ENDPOINT,{method:'POST',body:JSON.stringify(o),keepalive:!!ka}),20000);try{return await r.json()}catch(e){return{ok:r.ok}}}catch(e){return{ok:false}}}
+async function gpost(o,ka,ms){try{const r=await timeout(fetch(ENDPOINT,{method:'POST',body:JSON.stringify(o),keepalive:!!ka}),ms||20000);try{return await r.json()}catch(e){return{ok:r.ok}}}catch(e){return{ok:false}}}
 function getUid(){let u='';try{u=localStorage.getItem('ew3_uid')||''}catch(e){}if(!u){const m=document.cookie.match(/(?:^|; )ew3_uid=([^;]+)/);if(m)u=m[1]}if(!u)u='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('ew3_uid',u)}catch(e){}document.cookie='ew3_uid='+u+';max-age=31536000;path=/;SameSite=Lax';return u}
 async function connect(){const C=window.claude;
  if(C&&C.use){MODE='claude';
@@ -47,7 +53,7 @@ async function connect(){const C=window.claude;
   if(db&&uid){try{const s=await timeout(db.doc('players/'+uid).get(),10000);ONLINE=true;if(s.exists){ME=clone(s.data());if(ME.name)S.name=ME.name;if((+ME.xp||0)>S.xp)S.xp=+ME.xp;save()}}catch(e){ONLINE=false}}
   return}
  if(!ENDPOINT)return;MODE='gas';uid=getUid();try{AKEY=localStorage.getItem('ew3_ak')||''}catch(e){}
- try{const j=await gget('config');if(j&&j.ok){ONLINE=true;if(j.cfg&&typeof j.cfg==='object'&&Object.keys(j.cfg).length)CFG=j.cfg}}catch(e){}
+ try{const j=await gget('config');if(j&&j.ok){ONLINE=true;SRV_AI=!!j.ai;if(j.cfg&&typeof j.cfg==='object'&&Object.keys(j.cfg).length)CFG=j.cfg}}catch(e){}
  if(AKEY){try{const j=await gget('check',{key:AKEY});OWNER=!!(j&&j.ok);if(!OWNER){AKEY='';localStorage.removeItem('ew3_ak')}}catch(e){OWNER=false}}
  applyCfg()}
 const progData=()=>JSON.stringify({name:S.name,xp:S.xp,done:S.done,h:S.h.slice(0,60),wrong:S.wrong,streak:S.streak,daily:S.daily,joined:S.joined,cfg:S.cfg});
@@ -55,6 +61,9 @@ let syncT=null,syncing=false;
 function syncMe(now){if(!ONLINE)return;clearTimeout(syncT);syncT=setTimeout(async()=>{if(syncing)return syncMe();syncing=true;const qa=S.h.filter(a=>a.type==='quiz');ME=Object.assign({joined:S.joined},ME||{},{name:S.name,xp:S.xp,level:LEVELS[levelOf(S.xp)][1],count:qa.length,sum:qa.reduce((s,a)=>s+(+a.pct||0),0),best:qa.reduce((m,a)=>Math.max(m,+a.pct||0),0),faults:Object.keys(S.done.fault).length,builds:Object.keys(S.done.build).length,last:Date.now()});
  try{if(MODE==='claude')await db.doc('players/'+uid).set(ME);else if(MODE==='gas')await gpost(Object.assign({type:'sync',uid,data:progData()},ME),now)}catch(e){}syncing=false},now?0:1500)}
 async function saveAttempt(a){a.id=a.id||('a'+Date.now()+(Math.random()*1e4|0));a.at=Date.now();S.h.unshift(a);S.h=S.h.slice(0,300);save();syncMe();if(!ONLINE)return;try{if(MODE==='claude')await db.doc(`attempts/${uid}/items/${a.id}`).set(a);else await gpost({type:'attempt',uid,name:S.name,a})}catch(e){}}
+const parseJ=t=>{t=String(t||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();return JSON.parse(t)};
+const AIOK=()=>!!SAMPLE||(MODE==='gas'&&OWNER&&SRV_AI);
+async function aiJSON(prompt){if(SAMPLE)return SAMPLE.json(prompt,{modelTier:'default'});if(MODE==='gas'&&OWNER&&SRV_AI){const j=await gpost({type:'ai',key:AKEY,prompt},false,150000);if(!j||!j.ok)throw{code:'srv',message:(j&&j.error)||''};return parseJ(j.text)}throw{code:'none'}}
 addEventListener('pagehide',()=>{if(MODE==='gas'&&S.name)syncMe(true)});
 /* ---------- XP / levels ---------- */
 function levelOf(xp){let i=0;LEVELS.forEach((l,k)=>{if(xp>=l[0])i=k});return i}
@@ -63,20 +72,21 @@ function addXP(n,why){const b=levelOf(S.xp);S.xp+=n;streak();save();header();if(
 function gtoast(m,big){let g=$('#gt');if(!g){g=document.createElement('div');g.id='gt';g.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none';document.body.appendChild(g)}const d=document.createElement('div');d.textContent=m;d.style.cssText=`background:${big?'var(--yel)':'var(--ink)'};color:${big?'#3b2d00':'#fff'};padding:10px 18px;border-radius:99px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:15px`;g.appendChild(d);setTimeout(()=>d.remove(),2600)}
 
 /* ---------- header / routing ---------- */
-function header(){$('#who').innerHTML=(S.name?`مرحباً، <b>${esc(S.name)}</b> <button data-a="rename">تغيير الاسم</button>`:'')+(MODE==='gas'&&!OWNER?' <button data-a="login">دخول المسؤول</button>':'');
- const i=levelOf(S.xp),lo=LEVELS[i][0],hi=(LEVELS[i+1]||[lo+1000])[0];$('#lv').innerHTML=`<b>${LEVELS[i][1]}</b>`;$('#xp').textContent=`${S.xp} XP`;$('#pb').style.width=Math.min(100,(S.xp-lo)/(hi-lo)*100)+'%';
- $$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.view))}
-const VIEWS=['home','path','lab','faults','test','lessons','calc','field','mine','admin'];
+function header(){const T=TX();$('#who').innerHTML=`<button data-a="lang" title="${T.lang}">${LG()==='en'?'العربية':'English'}</button>`+(S.name?` ${LG()==='en'?'Hi,':'مرحباً،'} <b>${esc(S.name)}</b> <button data-a="rename">${LG()==='en'?'Rename':'تغيير الاسم'}</button>`:'')+(MODE==='gas'&&!OWNER?` <button data-a="login">${T.admin}</button>`:'');
+ const i=levelOf(S.xp),lo=LEVELS[i][0],hi=(LEVELS[i+1]||[lo+1000])[0];$('#lv').innerHTML=`<b>${lvName(i)}</b>`;$('#xp').textContent=`${S.xp} XP`;$('#pb').style.width=Math.min(100,(S.xp-lo)/(hi-lo)*100)+'%';
+ $$('nav button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.v===S.view);if(T.nav[b.dataset.v])b.textContent=T.nav[b.dataset.v]});$('#sub').textContent=LG()==='en'?'Learn electricity hands-on: theory and practice':CFG.subtitle;setDir()}
+const VIEWS=['home','path','lab','faults','test','lessons','laws','calc','field','mine','admin'];
 let R=null;
-function go(v){if(!VIEWS.includes(v))v='home';if(v==='admin'&&!OWNER)v='home';if(v!=='home'&&v!=='admin'&&CFG.tabs[v]===false)v='home';
+function go(v){if(!VIEWS.includes(v))v='home';if(v==='admin'&&!OWNER){if(MODE==='gas'&&S.name&&S.lang){S.view='admin';header();return loginView()}v='home'}if(v!=='home'&&v!=='admin'&&CFG.tabs[v]===false)v='home';
  if(R&&v!=='test'){stopQT();R=null}
  S.view=v;save();if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
- if(!S.name)return regView();header();document.body.classList.toggle('lab',v==='lab');
+ if(!S.lang)return langView();if(!S.name)return regView();document.body.classList.toggle('lab',v==='lab');header();
  if(v==='lab'){labEnter();return}render();window.scrollTo({top:0})}
-function render(){({home,path,faults,test:testPanel,lessons,calc,field,mine,admin})[S.view]?.()}
+function render(){({home,path,faults,test:testPanel,lessons,laws,calc,field,mine,admin})[S.view]?.()}
+function langView(){document.body.classList.remove('lab');document.documentElement.dir='rtl';header();st.innerHTML=`<div class="hero" style="grid-template-columns:minmax(0,1fr);text-align:center"><div><h2>اختر اللغة · Choose your language</h2><p style="margin:10px auto 18px">ستظهر الدروس والقوانين باللغة التي تختارها، ويمكنك تغييرها في أي وقت من أعلى الصفحة.<br><span dir="ltr">Lessons and formulas will appear in your language. You can switch any time from the top bar.</span></p><div class="cta" style="justify-content:center"><button class="b1" data-lang="ar" style="min-width:150px;font-size:20px">العربية</button><button class="b1" data-lang="en" style="min-width:150px;font-size:20px;background:#fff;color:var(--blue)">English</button></div></div></div>`}
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==S.view)go(v)});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
-$('#who').addEventListener('click',e=>{if(e.target.closest('[data-a=rename]'))regView(true);if(e.target.closest('[data-a=login]'))loginView()});
+$('#who').addEventListener('click',e=>{if(e.target.closest('[data-a=lang]')){S.lang=LG()==='en'?'ar':'en';save();return go(S.view)}if(e.target.closest('[data-a=rename]'))regView(true);if(e.target.closest('[data-a=login]'))loginView()});
 
 /* ---------- register ---------- */
 function regView(re){document.body.classList.remove('lab');header();
@@ -85,7 +95,7 @@ function regView(re){document.body.classList.remove('lab');header();
  $('#rf').onsubmit=e=>{e.preventDefault();const n=$('#rn').value.trim();if(!n)return;S.name=n;save();syncMe();go(re?S.view:'home')};$('#rn').focus()}
 
 /* ---------- icons ---------- */
-const IC={path:'<path d="M4 18c4 0 4-12 8-12s4 12 8 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="18" r="2.2" fill="currentColor"/><circle cx="20" cy="18" r="2.2" fill="currentColor"/>',
+const IC={tri:'<path d="M12 3 3 20h18z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M7.5 13h9M12 13v7" stroke="currentColor" stroke-width="2"/>',path:'<path d="M4 18c4 0 4-12 8-12s4 12 8 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="18" r="2.2" fill="currentColor"/><circle cx="20" cy="18" r="2.2" fill="currentColor"/>',
  lab:'<rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M7 9v6M12 9v6M17 9v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
  fault:'<circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
  build:'<path d="M4 20 14 10M14 10l3-6 3 3-6 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
@@ -99,38 +109,39 @@ const HERO_ILL=`<svg class="ill" viewBox="0 0 320 240" aria-hidden="true"><rect 
 /* ---------- path helpers ---------- */
 const PR=k=>PRESETS.find(p=>p.k===k),CH=id=>CHALLENGES.find(c=>c.id===id),LS=id=>allLessons().find(l=>l.id===id);
 function stepDone(s){const[t,k]=s;return!!(t==='les'?S.done.les[k]:t==='lab'?S.done.lab[k]:t==='build'?S.done.build[k]:t==='fault'?S.done.fault[k]:S.done.quiz[k])}
-function stepLabel(s){const[t,k]=s;return t==='les'?['درس',(LS(k)||{}).t||k]:t==='lab'?['تجربة في المختبر',(PR(k)||{}).t||k]:t==='build'?['ابنِ الدائرة بنفسك',(PR(k)||{}).t||k]:t==='fault'?['اكتشف العطل',(CH(k)||{}).t||k]:['اختبار قصير',topicName(k)]}
+function stepLabel(s){const[t,k]=s,T=TX().st,en=LG()==='en';return t==='les'?[T.les,((en?LESSONS_EN[k]:null)||LS(k)||{}).t||k]:t==='lab'?[T.lab,(PR(k)||{}).t||k]:t==='build'?[T.build,(PR(k)||{}).t||k]:t==='fault'?[T.fault,(CH(k)||{}).t||k]:[T.quiz,tpN(k)]}
 function runStep(s){const[t,k]=s;if(t==='les'){S.openLes=k;go('lessons')}else if(t==='lab')openPreset(k);else if(t==='build')openBuild(k);else if(t==='fault')openFault(k);else startQuiz({topics:[k],n:10,lvl:0,tag:k})}
 function nextStep(){for(const u of PATH)for(const s of u.s)if(!stepDone(s))return{u,s};return null}
 
 /* ---------- home ---------- */
-function home(){const n=nextStep(),i=levelOf(S.xp);const tot=PATH.reduce((a,u)=>a+u.s.length,0),dn=PATH.reduce((a,u)=>a+u.s.filter(stepDone).length,0);
- const Q=allQ();const dq=Q[(Math.floor(Date.now()/864e5))%Q.length];const done=S.daily===dkey();
- st.innerHTML=`<section class="hero"><div><h2>${esc(CFG.heroTitle)}</h2><p>${esc(CFG.heroText)}</p><div class="cta"><button class="b1" data-a="cont">${dn?'تابع التعلّم':'ابدأ من هنا'}</button><button class="b2" data-go="lab">افتح المختبر</button></div>
- <div class="chipsw"><span>المستوى <b>${LEVELS[i][1]}</b></span><span><b>${S.xp}</b> XP</span><span>سلسلة الأيام <b>${S.streak.d===dkey()?S.streak.n:0}</b></span><span>المسار <b>${Math.round(dn/tot*100)}%</b></span></div></div>${HERO_ILL}</section>
- ${CFG.announce?`<div class="ann">${esc(CFG.announce)}</div>`:''}
- ${n?`<h2 class="sec">خطوتك التالية</h2><button class="act main" style="width:100%;min-height:auto;flex-direction:row;align-items:center;gap:12px" data-a="cont">${ic('path')}<div style="flex:1"><span>${esc(n.u.t)} · ${esc(stepLabel(n.s)[0])}</span><b style="display:block">${esc(stepLabel(n.s)[1])}</b></div><b style="font-size:22px">←</b></button>`:''}
- <h2 class="sec">ماذا تريد أن تتعلم اليوم؟</h2>
+function home(){const n=nextStep(),i=levelOf(S.xp),T=TX(),en=LG()==='en';const tot=PATH.reduce((a,u)=>a+u.s.length,0),dn=PATH.reduce((a,u)=>a+u.s.filter(stepDone).length,0);
+ const Q=allQ();const dq=Q[(Math.floor(Date.now()/864e5))%Q.length];const done=S.daily===dkey();const ut=u=>en?PATH_EN[PATH.indexOf(u)][0]:u.t;const tl=T.tiles;
+ st.innerHTML=`<div class="row" style="justify-content:flex-end;margin-bottom:10px"><span class="note">${T.lang}:</span><button class="chip" data-lang="ar" aria-pressed="${!en}">العربية</button><button class="chip" data-lang="en" aria-pressed="${en}">English</button></div>
+ <section class="hero"><div><h2>${esc(en?CFG.heroTitleEn:CFG.heroTitle)}</h2><p>${esc(en?CFG.heroTextEn:CFG.heroText)}</p><div class="cta"><button class="b1" data-a="cont">${dn?T.cont:T.start}</button><button class="b2" data-go="lab">${T.openLab}</button></div>
+ <div class="chipsw"><span>${T.level} <b>${lvName(i)}</b></span><span><b>${S.xp}</b> XP</span><span>${T.streak} <b>${S.streak.d===dkey()?S.streak.n:0}</b></span><span>${T.path} <b>${Math.round(dn/tot*100)}%</b></span></div></div>${HERO_ILL}</section>
+ ${CFG.announce?`<div class="ann" dir="rtl">${esc(CFG.announce)}</div>`:''}
+ ${n?`<h2 class="sec">${T.next}</h2><button class="act main" style="width:100%;min-height:auto;flex-direction:row;align-items:center;gap:12px" data-a="cont">${ic('path')}<div style="flex:1"><span>${esc(ut(n.u))} · ${esc(stepLabel(n.s)[0])}</span><b style="display:block">${esc(stepLabel(n.s)[1])}</b></div><b style="font-size:22px">${en?'→':'←'}</b></button>`:''}
+ <h2 class="sec">${T.what}</h2>
  <div class="acts">
-  <button class="act" data-go="path">${ic('path')}<b>المسار التعليمي</b><span>${PATH.length} وحدات من الأساسيات إلى المولدات</span></button>
-  <button class="act" data-go="lab">${ic('lab')}<b>مختبر التوصيل</b><span>${Object.keys(DEF).length} جهازاً بمحاكاة حية</span></button>
-  <button class="act" data-go="faults">${ic('fault')}<b>اكتشف العطل</b><span>${CHALLENGES.length} تحديات بأعطال مخفية</span></button>
-  <button class="act" data-a="builds">${ic('build')}<b>ابنِ الدائرة</b><span>وصّل بنفسك ويصحح لك التطبيق</span></button>
-  <button class="act" data-go="test">${ic('test')}<b>الاختبار</b><span>${Q.length} سؤالاً في ${TOPICS.length} موضوعاً</span></button>
-  <button class="act" data-go="lessons">${ic('book')}<b>الدروس</b><span>${allLessons().length} درساً مركّزاً</span></button>
-  <button class="act" data-go="calc">${ic('calc')}<b>الحاسبات</b><span>تيار، كابلات، محركات، مولدات</span></button>
-  <button class="act" data-go="field">${ic('tool')}<b>خبرات ميدانية</b><span>ممارسات المواقع والصيانة</span></button>
+  <button class="act" data-go="path">${ic('path')}<b>${tl.path[0]}</b><span>${PATH.length} · ${tl.path[1]}</span></button>
+  <button class="act" data-go="lab">${ic('lab')}<b>${tl.lab[0]}</b><span>${Object.keys(DEF).length} · ${tl.lab[1]}</span></button>
+  <button class="act" data-go="faults">${ic('fault')}<b>${tl.faults[0]}</b><span>${CHALLENGES.length} · ${tl.faults[1]}</span></button>
+  <button class="act" data-a="builds">${ic('build')}<b>${tl.build[0]}</b><span>${tl.build[1]}</span></button>
+  <button class="act" data-go="lessons">${ic('book')}<b>${tl.lessons[0]}</b><span>${lessonsFor().length} · ${tl.lessons[1]}</span></button>
+  <button class="act" data-go="laws">${ic('tri')}<b>${tl.laws[0]}</b><span>${LAWS.length} · ${tl.laws[1]}</span></button>
+  <button class="act" data-go="test">${ic('test')}<b>${tl.test[0]}</b><span>${Q.length} · ${tl.test[1]}</span></button>
+  <button class="act" data-go="calc">${ic('calc')}<b>${tl.calc[0]}</b><span>${tl.calc[1]}</span></button>
  </div>
- <h2 class="sec">سؤال اليوم <span class="tag y">+10 XP</span></h2>
- <div class="q" id="dq">${dqHTML(dq,done)}</div>
- <h2 class="sec">إنجازاتك</h2>
- <div class="stats"><div class="kpi"><b>${S.h.filter(a=>a.type==='quiz').length}</b><span>اختبار</span></div><div class="kpi"><b>${Object.keys(S.done.fault).length}/${CHALLENGES.length}</b><span>عطل مكتشف</span></div><div class="kpi"><b>${Object.keys(S.done.build).length}</b><span>دائرة بنيتها</span></div><div class="kpi"><b>${Object.keys(S.done.les).length}/${allLessons().length}</b><span>درس مكتمل</span></div></div>`;
+ <h2 class="sec">${T.daily} <span class="tag y">+10 XP</span></h2>
+ <div class="q" id="dq" dir="rtl">${dqHTML(dq,done)}</div>
+ <h2 class="sec">${T.ach}</h2>
+ <div class="stats"><div class="kpi"><b>${S.h.filter(a=>a.type==='quiz').length}</b><span>${T.k[0]}</span></div><div class="kpi"><b>${Object.keys(S.done.fault).length}/${CHALLENGES.length}</b><span>${T.k[1]}</span></div><div class="kpi"><b>${Object.keys(S.done.build).length}</b><span>${T.k[2]}</span></div><div class="kpi"><b>${Object.keys(S.done.les).length}/${lessonsFor().length}</b><span>${T.k[3]}</span></div></div>`;
  home.dq=dq}
 function dqHTML(q,done){const o=home.dqo=home.dqo&&home.dqo.q===q.q?home.dqo:{q:q.q,o:shuf([q.a,...q.w])};return`<div class="qh"><span class="tag">${esc(topicName(q.t))}</span>${done?'<span class="tag g">تمت الإجابة اليوم</span>':''}</div><div class="qs">${esc(q.q)}</div><div class="opts">${o.o.map((x,i)=>`<button class="opt" data-dq="${i}" ${done?'disabled':''}>${esc(x)}</button>`).join('')}</div>`}
 
 /* ---------- path ---------- */
-function path(){st.innerHTML=`<div class="panel" style="margin-bottom:14px"><h2>المسار التعليمي</h2><p class="lead" style="margin:0">اتبع الوحدات بالترتيب: درس ← تجربة ← بناء ← عطل ← اختبار. كل خطوة تمنحك نقاط خبرة وترفع مستواك.</p></div>`+
- PATH.map((u,ui)=>{const d=u.s.filter(stepDone).length;return`<div class="unit ${d===u.s.length?'done':''}"><div class="uh"><div class="num">${d===u.s.length?'✓':ui+1}</div><div style="flex:1"><h3>${esc(u.t)}</h3><div class="ud">${esc(u.d)}</div></div><span class="tag">${d}/${u.s.length}</span></div><div class="ubar"><i style="width:${d/u.s.length*100}%"></i></div>
+function path(){const T=TX(),en=LG()==='en';st.innerHTML=`<div class="panel" style="margin-bottom:14px"><h2>${T.pathTitle}</h2><p class="lead" style="margin:0">${T.pathLead}</p></div>`+
+ PATH.map((u,ui)=>{const d=u.s.filter(stepDone).length;const[ut,ud]=en?PATH_EN[ui]:[u.t,u.d];return`<div class="unit ${d===u.s.length?'done':''}"><div class="uh"><div class="num">${d===u.s.length?'✓':ui+1}</div><div style="flex:1"><h3>${esc(ut)}</h3><div class="ud">${esc(ud)}</div></div><span class="tag">${d}/${u.s.length}</span></div><div class="ubar"><i style="width:${d/u.s.length*100}%"></i></div>
  <div class="steps">${u.s.map((s,si)=>{const[a,b]=stepLabel(s);return`<button class="stp ${stepDone(s)?'d':''}" data-step="${ui}:${si}"><span class="k">${stepDone(s)?'✓':''}</span><span><small>${esc(a)}</small><b>${esc(b)}</b></span></button>`}).join('')}</div></div>`}).join('')}
 
 /* ---------- faults & builds & circuits ---------- */
@@ -140,10 +151,31 @@ function faults(){st.innerHTML=`<div class="panel" style="margin-bottom:14px"><h
  <h2 class="sec">الدوائر الجاهزة</h2><div class="cards">${PRESETS.map(p=>`<div class="card"><div>${p.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${SCH[p.k]?'<span class="tag y">مع مخطط</span>':''}${S.done.lab[p.k]?'<span class="tag g">جرّبتها</span>':''}</div><h3 style="margin-top:8px">${esc(p.t)}</h3><p>${esc(p.goal)}</p><b style="font-size:14px">جرّب:</b><ol>${p.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><button class="btn p" data-pre="${p.k}">افتح في المختبر</button></div>`).join('')}</div>`}
 
 /* ---------- lessons ---------- */
-function lessons(){const L=allLessons();const open=S.openLes;S.openLes=null;
- st.innerHTML=`<div class="panel" style="margin-bottom:6px"><h2>الدروس</h2><p class="lead" style="margin:0">أكثر المفاهيم استخداماً في العمل اليومي. أنهِ الدرس لتحصل على 10 XP، ثم جرّبه في المختبر واختبر نفسك.</p></div>`+
- L.map(l=>`<details class="les" id="l-${esc(l.id)}" ${open===l.id?'open':''}><summary>${esc(l.t)}${S.done.les[l.id]?'<span class="ok">✓ مكتمل</span>':''}</summary><div class="lb">${l.b}<div class="row" style="margin-top:10px">${S.done.les[l.id]?'':`<button class="btn ok" data-les="${esc(l.id)}">أنهيت الدرس +10</button>`}${l.pre?`<button class="btn p" data-pre="${l.pre}">جرّبها في المختبر</button>`:''}<button class="btn" data-qt="${esc(l.top)}">اختبر نفسك (10 أسئلة)</button></div></div></details>`).join('');
+function lessons(){const L=lessonsFor(),T=TX();const open=S.openLes;S.openLes=null;
+ st.innerHTML=`<div class="panel" style="margin-bottom:6px"><h2>${T.lesTitle}</h2><p class="lead" style="margin:0">${T.lesLead}</p></div>`+
+ L.map(l=>`<details class="les" id="l-${esc(l.id)}" ${open===l.id?'open':''}><summary>${esc(l.t)}${l.custom?'<span class="tag y" style="margin-inline-start:6px">+</span>':''}${S.done.les[l.id]?`<span class="ok">${T.done}</span>`:''}</summary><div class="lb">${l.b}<div class="row" style="margin-top:10px">${S.done.les[l.id]?'':`<button class="btn ok" data-les="${esc(l.id)}">${T.finish}</button>`}${l.pre?`<button class="btn p" data-pre="${l.pre}">${T.tryLab}</button>`:''}${l.qset&&allQ().some(q=>q.set===l.qset)?`<button class="btn y" data-qset="${esc(l.qset)}">${T.fileQuiz}</button>`:''}<button class="btn" data-qt="${esc(l.top)}">${T.quiz10}</button></div></div></details>`).join('');
  if(open)setTimeout(()=>{const e=document.getElementById('l-'+open);if(e)e.scrollIntoView({block:'start'})},50)}
+
+/* ---------- laws ---------- */
+function triSVG(o){const c=o.col;return`<svg viewBox="0 0 200 175" style="width:100%;max-width:240px;display:block;margin:0 auto" aria-label="${esc(o.t[LG()])}"><path d="M100 8 L8 168 H192 Z" fill="${c}18" stroke="${c}" stroke-width="4" stroke-linejoin="round"/><path d="M54 92 H146 M100 92 V168" stroke="${c}" stroke-width="3"/>
+ ${[[o.top,100,74],[o.bl,58,146],[o.br,142,146]].map(([L,x,y])=>`<g data-tri="${o.id}:${L}" style="cursor:pointer"><circle cx="${x}" cy="${y-12}" r="24" fill="#fff" opacity=".001"/><text x="${x}" y="${y}" style="font:800 34px Rubik,sans-serif;fill:${c};text-anchor:middle">${L}</text></g>`).join('')}<text x="100" y="124" style="font:700 18px Rubik;fill:${c};text-anchor:middle">×</text></svg>`}
+function wheelSVG(){const Q=[['P','#f2a900',['V × I','I² × R','V² ÷ R']],['V','#5b74f0',['I × R','P ÷ I','√(P × R)']],['I','#2f9e6a',['V ÷ R','P ÷ V','√(P ÷ R)']],['R','#e0596a',['V ÷ I','V² ÷ P','P ÷ I²']]];const cx=160,cy=160;let s='';
+ Q.forEach(([L,c,f],k)=>{const a0=(-180+k*90)*DEG,a1=(-90+k*90)*DEG,am=(a0+a1)/2;const p=(r,a)=>`${cx+r*Math.cos(a)} ${cy+r*Math.sin(a)}`;s+=`<path d="M${p(48,a0)} A48 48 0 0 1 ${p(48,a1)} L${p(150,a1)} A150 150 0 0 0 ${p(150,a0)} Z" fill="${c}22" stroke="#fff" stroke-width="3"/><path d="M${cx} ${cy} L${p(48,a0)} A48 48 0 0 1 ${p(48,a1)} Z" fill="${c}"/><text x="${cx+28*Math.cos(am)}" y="${cy+28*Math.sin(am)+7}" style="font:800 20px Rubik;fill:#fff;text-anchor:middle">${L}</text>`;
+  f.forEach((t,j)=>{const a=a0+(j+0.5)*(a1-a0)/3;s+=`<text x="${cx+102*Math.cos(a)}" y="${cy+102*Math.sin(a)+5}" style="font:700 13px ui-monospace,monospace;fill:${c};text-anchor:middle">${t}</text>`})});
+ return`<svg viewBox="0 0 320 320" style="width:100%;max-width:320px;display:block;margin:0 auto;direction:ltr">${s}</svg>`}
+const ptriSVG=()=>`<svg viewBox="0 0 300 190" style="width:100%;max-width:320px;display:block;margin:0 auto;direction:ltr"><path d="M30 160 H250 V30 Z" fill="#5b74f018" stroke="#5b74f0" stroke-width="3" stroke-linejoin="round"/><path d="M236 160 V146 H250" fill="none" stroke="#5b74f0" stroke-width="2"/><path d="M75 160 A45 45 0 0 0 70 137" fill="none" stroke="#f2a900" stroke-width="3"/><text x="88" y="152" style="font:700 15px Rubik;fill:#f2a900">φ</text>
+ <text x="140" y="182" style="font:800 16px Rubik;fill:#2f9e6a;text-anchor:middle">P (kW)</text><text x="258" y="100" style="font:800 16px Rubik;fill:#e0596a">Q</text><text x="258" y="118" style="font:600 11px Rubik;fill:#e0596a">kVAR</text><text x="118" y="84" style="font:800 16px Rubik;fill:#5b74f0;text-anchor:middle" transform="rotate(-31 118 84)">S (kVA)</text></svg><div class="f" style="text-align:center">S² = P² + Q²    cosφ = P ÷ S    tanφ = Q ÷ P</div>`;
+const ydSVG=()=>`<svg viewBox="0 0 320 170" style="width:100%;max-width:340px;display:block;margin:0 auto;direction:ltr"><g stroke="#5b74f0" stroke-width="3" fill="none"><path d="M80 85 V25 M80 85 L28 115 M80 85 L132 115"/><path d="M240 25 L190 115 H290 Z"/></g>${[[80,25],[28,115],[132,115],[240,25],[190,115],[290,115]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#f2a900"/>`).join('')}<circle cx="80" cy="85" r="5" fill="#e0596a"/>
+ <text x="80" y="150" style="font:800 15px Rubik;text-anchor:middle;fill:#252b4a">Y</text><text x="80" y="166" style="font:600 12px ui-monospace;text-anchor:middle;fill:#5b74f0">VL=√3·Vph  IL=Iph</text><text x="240" y="150" style="font:800 15px Rubik;text-anchor:middle;fill:#252b4a">Δ</text><text x="240" y="166" style="font:600 12px ui-monospace;text-anchor:middle;fill:#5b74f0">VL=Vph  IL=√3·Iph</text></svg>`;
+const resZ=(x,y)=>`<path d="M${x} ${y}h8l4-8 8 16 8-16 8 16 8-16 4 8h8" fill="none" stroke="#252b4a" stroke-width="2.4"/>`;
+const rsSVG=()=>`<svg viewBox="0 0 320 170" style="width:100%;max-width:340px;display:block;margin:0 auto;direction:ltr"><path d="M10 40h20" stroke="#252b4a" stroke-width="2.4"/>${resZ(30,40)}${resZ(90,40)}<path d="M150 40h10" stroke="#252b4a" stroke-width="2.4"/><text x="85" y="74" style="font:700 13px ui-monospace;text-anchor:middle;fill:#5b74f0">R = R1 + R2</text>
+ <path d="M185 40h20 M205 20v40 M205 20h10 M205 60h10 M271 20h10 M271 60h10 M281 20v40 M281 40h20" fill="none" stroke="#252b4a" stroke-width="2.4"/>${resZ(215,20).replace(/h8"/,'h0"')}${resZ(215,60)}<text x="243" y="96" style="font:700 13px ui-monospace;text-anchor:middle;fill:#2f9e6a">1/R = 1/R1 + 1/R2</text><text x="243" y="116" style="font:700 12px ui-monospace;text-anchor:middle;fill:#2f9e6a">R = R1·R2 ÷ (R1+R2)</text><text x="85" y="120" style="font:800 14px Rubik;text-anchor:middle">${LG()==='en'?'Series':'توالي'}</text><text x="243" y="140" style="font:800 14px Rubik;text-anchor:middle">${LG()==='en'?'Parallel':'توازي'}</text></svg>`;
+function laws(){const T=TX(),lg=LG();
+ st.innerHTML=`<div class="panel" style="margin-bottom:14px"><h2>${T.lawsTitle}</h2><p class="lead" style="margin:0">${T.lawsLead}</p></div><div class="cards">${LAWS.map(o=>{let body='';
+  if(o.k==='tri')body=triSVG(o)+`<div class="f" id="tf-${o.id}" style="text-align:center;font-size:20px;direction:ltr">${T.tapTri}</div><div class="note" id="tn-${o.id}" style="text-align:center"></div>`;
+  else if(o.k==='wheel')body=wheelSVG();else if(o.k==='ptri')body=ptriSVG();else if(o.k==='yd')body=ydSVG();else if(o.k==='rs')body=rsSVG();
+  else body=`<div class="f" style="text-align:center;font-size:19px">${esc(o.f)}</div><p style="margin:6px 0">${esc(o.ex[lg])}</p>`;
+  return`<div class="card"><h3>${esc(o.t[lg])}</h3>${body}<div class="warn" style="margin:10px 0 0"><b>${T.tip}:</b> ${esc(o.tip[lg])}</div></div>`}).join('')}</div>`}
 
 /* ---------- calc / field ---------- */
 function calc(){st.innerHTML=`<div class="panel" style="margin-bottom:14px"><h2>حاسبات المهندس</h2><p class="lead" style="margin:0">نتائج تقريبية للتعلم والتحقق السريع. التصميم النهائي حسب الكود المعتمد وكتالوج الصانع.</p></div><div class="cards">${CALC.map((C,i)=>`<div class="card calc" data-ci="${i}"><h3>${C.t}</h3>${C.note?`<p class="note">${C.note}</p>`:''}<div class="frm">${C.f.map(([k,l,d])=>`<label>${l}${Array.isArray(d)?`<select data-k="${k}">${d.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input data-k="${k}" type="number" inputmode="decimal" step="any" value="${d}">`}</label>`).join('')}</div><div class="diff out" style="background:var(--blue2);white-space:pre-line;line-height:1.8"></div></div>`).join('')}</div>`;
@@ -161,7 +193,7 @@ function testPanel(){if(R)return drawQ();const c=S.cfg,Q=allQ();if(!c.n)c.n=CFG.
  <div class="fld"><span class="lbl">المستوى</span><div class="chips">${LVN.map((n,i)=>`<button class="chip" data-lvl="${i}" aria-pressed="${c.lvl==i}">${n}</button>`).join('')}</div></div>
  <div class="fld"><label class="tog"><input type="checkbox" id="ctm" ${c.timer?'checked':''}> مؤقت 30 ثانية لكل سؤال</label><label class="tog"><input type="checkbox" id="cwr" ${c.wrongOnly?'checked':''}> أسئلتي الخاطئة فقط (${Object.keys(S.wrong).length})</label><label class="tog"><input type="checkbox" id="cau" ${c.auto?'checked':''}> الانتقال التلقائي بعد الإجابة الصحيحة</label></div>
  <button class="btn p" style="width:100%;min-height:54px;font-size:18px" data-a="qstart" ${pool.length?'':'disabled'}>ابدأ (${Math.min(pool.length,c.n)} سؤالاً متاحاً من ${pool.length})</button>
- ${SAMPLE&&(CFG.test.ai||OWNER)?`<div class="ai" style="margin-top:14px"><b>أسئلة جديدة بالذكاء الاصطناعي</b><p class="note" style="margin:4px 0 10px">يكتب Claude أسئلة جديدة لم ترها من قبل في المواضيع المختارة.</p><div class="row"><select class="inp" id="aiN" style="width:auto"><option>5</option><option selected>10</option><option>20</option></select><button class="btn y" data-a="aiq">ولّد واختبرني</button></div><div id="aist" class="note"></div></div>`:''}</div>`;
+ ${(SAMPLE&&CFG.test.ai)||AIOK()&&OWNER?`<div class="ai" style="margin-top:14px"><b>أسئلة جديدة بالذكاء الاصطناعي</b><p class="note" style="margin:4px 0 10px">يكتب Claude أسئلة جديدة لم ترها من قبل في المواضيع المختارة.</p><div class="row"><select class="inp" id="aiN" style="width:auto"><option>5</option><option selected>10</option><option>20</option></select><button class="btn y" data-a="aiq">ولّد واختبرني</button></div><div id="aist" class="note"></div></div>`:''}</div>`;
  const r=$('#cn');r.oninput=()=>{c.n=+r.value;$('#co').textContent=r.value;save()}}
 function poolFor(o){let Q=allQ();if(o.topics&&o.topics.length)Q=Q.filter(q=>o.topics.includes(q.t));if(o.lvl)Q=Q.filter(q=>q.l===+o.lvl);if(o.wrongOnly)Q=Q.filter(q=>S.wrong[q.id]);return Q}
 let QT=null;function stopQT(){clearInterval(QT);QT=null}
@@ -186,10 +218,10 @@ function finishQuiz(){const n=R.qs.filter(x=>x.c!=null).length||1,pct=Math.round
  ${wrong.length?`<h3 style="text-align:start;margin-top:14px">راجع أخطاءك</h3><ul class="wl">${wrong.map(x=>`<li><b>${esc(x.q.q)}</b><br><span style="color:var(--ok)">${esc(x.q.a)}</span><div class="note">${esc(x.q.e)}</div></li>`).join('')}</ul>`:'<p>ممتاز! لا أخطاء.</p>'}
  <div class="row" style="justify-content:center"><button class="btn p" data-a="qagain">اختبار جديد</button>${wrong.length?'<button class="btn" data-a="qwrong">أعد أخطائي</button>':''}<button class="btn" data-go="path">المسار</button>${OWNER&&aiQs?'<button class="btn y" data-a="aisave">أضف الأسئلة للبنك</button>':''}</div></div>`;
  finishQuiz.ai=aiQs;R=null;window.scrollTo({top:0})}
-async function aiQuestions(){if(!SAMPLE)return;const n=+$('#aiN').value,topics=S.cfg.topics.length?S.cfg.topics:TOPICS.map(t=>t[0]);const lv=S.cfg.lvl?LVN[S.cfg.lvl]:'متنوع';const ex=allQ().filter(q=>topics.includes(q.t)).slice(0,25).map(q=>'- '+q.q).join('\n');
+async function aiQuestions(){if(!AIOK()&&!SAMPLE)return;const n=+$('#aiN').value,topics=S.cfg.topics.length?S.cfg.topics:TOPICS.map(t=>t[0]);const lv=S.cfg.lvl?LVN[S.cfg.lvl]:'متنوع';const ex=allQ().filter(q=>topics.includes(q.t)).slice(0,25).map(q=>'- '+q.q).join('\n');
  $('#aist').textContent='Claude يكتب الأسئلة…';
  const prompt=`اكتب ${n} أسئلة اختيار من متعدد جديدة باللغة العربية لمهندسي وفنيي الكهرباء في المواضيع: ${topics.map(topicName).join('، ')}. المستوى: ${lv}. ركّز على مواقف عملية من المواقع واللوحات والقياس والتحكم، ومعلومات صحيحة تقنياً حسب IEC. لا تكرر هذه الأسئلة الموجودة:\n${ex}\nأعد JSON فقط: مصفوفة عناصر بالشكل {"t":"معرّف الموضوع من (${topics.join(', ')})","l":1-3,"q":"السؤال","a":"الإجابة الصحيحة","w":["خطأ1","خطأ2","خطأ3"],"e":"شرح قصير"}`;
- try{const v=await SAMPLE.json(prompt,{modelTier:'default'});const arr=(Array.isArray(v)?v:(v&&v.questions)||[]).filter(q=>q&&typeof q.q==='string'&&typeof q.a==='string'&&Array.isArray(q.w)&&q.w.length>=3).map((q,i)=>({id:'ai'+Date.now()+i,t:TOPICS.some(t=>t[0]===q.t)?q.t:topics[0],l:Math.min(3,Math.max(1,+q.l||2)),q:String(q.q),a:String(q.a),w:q.w.slice(0,3).map(String),e:String(q.e||''),ai:1}));
+ try{const v=await aiJSON(prompt);const arr=(Array.isArray(v)?v:(v&&v.questions)||[]).filter(q=>q&&typeof q.q==='string'&&typeof q.a==='string'&&Array.isArray(q.w)&&q.w.length>=3).map((q,i)=>({id:'ai'+Date.now()+i,t:TOPICS.some(t=>t[0]===q.t)?q.t:topics[0],l:Math.min(3,Math.max(1,+q.l||2)),q:String(q.q),a:String(q.a),w:q.w.slice(0,3).map(String),e:String(q.e||''),ai:1}));
   if(!arr.length)throw 0;startQuiz({qs:arr,ai:1})}catch(e){const m=$('#aist');if(m)m.textContent=e&&e.code==='rate_limited'?'تم الوصول للحد المؤقت، حاول بعد قليل.':'تعذّر توليد الأسئلة الآن. حاول مرة أخرى.'}}
 
 /* ---------- mine ---------- */
@@ -204,9 +236,9 @@ function mine(){const H=S.h,qa=H.filter(a=>a.type==='quiz');const avg=qa.length?
 /* ================= ADMIN ================= */
 let AD={tab:'users',players:[],open:null,items:{},prop:null,busy:false,qsrch:''};
 async function admin(){if(!OWNER)return go('home');const t=AD.tab;
- const tabs=[['users','المستخدمون'],['ai','المساعد الذكي'],['settings','الإعدادات'],['qs','الأسئلة'],['content','الدروس والنصائح']];
+ const tabs=[['users','المستخدمون'],['files','الملفات ← دروس واختبارات'],['ai','المساعد الذكي'],['settings','الإعدادات'],['qs','الأسئلة'],['content','الدروس والنصائح']];
  st.innerHTML=`<div class="panel"><div class="qh"><h2 style="margin:0">لوحة المسؤول</h2><span class="note">تظهر لك وحدك</span></div>${ONLINE?'':'<div class="warn">تعذّر الاتصال بقاعدة البيانات، لذلك لن تُحفظ التعديلات.</div>'}${MODE==='gas'?'<div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="btn ghost" data-a="logout">خروج المسؤول</button></div>':''}<div class="atabs">${tabs.map(([k,n])=>`<button data-at="${k}" aria-pressed="${t===k}">${n}</button>`).join('')}</div><div id="ap"></div></div>`;
- ({users:adUsers,ai:adAI,settings:adSettings,qs:adQs,content:adContent})[t]()}
+ ({users:adUsers,files:adFiles,ai:adAI,settings:adSettings,qs:adQs,content:adContent})[t]()}
 async function adUsers(){const ap=$('#ap');ap.innerHTML='<div class="empty">جارٍ تحميل المستخدمين…</div>';if(!ONLINE&&MODE!=='claude'){ap.innerHTML='<div class="empty">غير متصل بقاعدة البيانات.</div>';return}
  try{if(MODE==='claude'){const q=await timeout(db.collection('players').get(),10000);AD.players=q.docs.map(d=>Object.assign({id:d.id},clone(d.data())))}else{const j=await gget('list',{key:AKEY});if(!j.ok)throw 0;AD.players=j.players||[]}AD.players.sort((a,b)=>(b.last||0)-(a.last||0))}catch(e){ap.innerHTML='<div class="warn">تعذّر التحميل.</div><button class="btn p" data-a="adreload">إعادة المحاولة</button>';return}drawUsers()}
 function drawUsers(){const P=AD.players,ap=$('#ap');if(!ap||AD.tab!=='users')return;const att=P.reduce((s,p)=>s+(+p.count||0),0),sum=P.reduce((s,p)=>s+(+p.sum||0),0);const avg=p=>p.count?Math.round(p.sum/p.count):0;
@@ -218,6 +250,7 @@ async function saveCfg(next,label){if(MODE==='none'||(MODE==='claude'&&!db)){gto
 function adSettings(){const c=CFG,ap=$('#ap');ap.innerHTML=`<form id="sf"><div class="frm">
  <label>اسم التطبيق<input name="title" value="${esc(c.title)}"></label><label>الوصف تحت الاسم<input name="subtitle" value="${esc(c.subtitle)}"></label>
  <label class="full">عنوان الصفحة الرئيسية<input name="heroTitle" value="${esc(c.heroTitle)}"></label><label class="full">نص الصفحة الرئيسية<textarea name="heroText">${esc(c.heroText)}</textarea></label>
+ <label class="full">عنوان الرئيسية بالإنجليزية<input name="heroTitleEn" value="${esc(c.heroTitleEn||'')}" dir="ltr"></label><label class="full">نص الرئيسية بالإنجليزية<textarea name="heroTextEn" dir="ltr">${esc(c.heroTextEn||'')}</textarea></label>
  <label class="full">إعلان يظهر للجميع في الرئيسية (اتركه فارغاً لإخفائه)<textarea name="announce">${esc(c.announce)}</textarea></label>
  <label>اللون الأساسي<input type="color" name="accent" value="${okColor(c.accent)?c.accent:'#5b74f0'}"></label><label>اللون الثانوي<input type="color" name="accent2" value="${okColor(c.accent2)?c.accent2:'#ffd88a'}"></label>
  <label>عدد أسئلة الاختبار الافتراضي<input type="number" name="n" min="5" max="100" value="${c.test.n}"></label><label>نسبة النجاح %<input type="number" name="pass" min="10" max="100" value="${c.test.pass}"></label></div>
@@ -227,7 +260,7 @@ function adSettings(){const c=CFG,ap=$('#ap');ap.innerHTML=`<form id="sf"><div c
  <div class="row"><button class="btn p" type="submit">حفظ وتطبيق</button><button class="btn" type="button" data-a="cfgundo">تراجع عن آخر تعديل</button><button class="btn ghost" type="button" data-a="cfgreset">استعادة الافتراضي</button></div></form>
  <h3 style="margin:18px 0 6px">نقل الإعدادات بين النسختين</h3><p class="note">انسخ كل الإعدادات والمحتوى المضاف (JSON) من نسخة والصقه في الأخرى، مثلاً من نسخة claude.ai بعد تعديلها بالمساعد الذكي إلى الرابط المستقل.</p><div class="row"><button class="btn" type="button" data-a="cfgexp">نسخ الإعدادات</button><button class="btn" type="button" data-a="cfgimp">استيراد الإعدادات الملصقة</button></div><textarea class="inp" id="cfgx" dir="ltr" placeholder="الصق JSON هنا للاستيراد" style="margin-top:8px;min-height:80px"></textarea>
  <h3 style="margin:18px 0 6px">سجل التعديلات</h3>${c.log.length?`<ul class="wl">${c.log.map(l=>`<li>${esc(l.t)} <span class="note">· ${fmtD(l.at)}</span></li>`).join('')}</ul>`:'<p class="note">لا يوجد.</p>'}`;
- $('#sf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),n=clone(CFG);['title','subtitle','heroTitle','heroText','announce','accent','accent2','css'].forEach(k=>n[k]=String(f.get(k)||''));n.test=Object.assign({},n.test,{n:Math.max(5,Math.min(100,+f.get('n')||20)),pass:Math.max(10,Math.min(100,+f.get('pass')||60)),ai:!!f.get('ai')});n.tabs={};TABS.forEach(([k])=>{if(!f.get('tab_'+k))n.tabs[k]=false});if(await saveCfg(n,'تعديل الإعدادات يدوياً'))admin()}}
+ $('#sf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),n=clone(CFG);['title','subtitle','heroTitle','heroText','heroTitleEn','heroTextEn','announce','accent','accent2','css'].forEach(k=>n[k]=String(f.get(k)||''));n.test=Object.assign({},n.test,{n:Math.max(5,Math.min(100,+f.get('n')||20)),pass:Math.max(10,Math.min(100,+f.get('pass')||60)),ai:!!f.get('ai')});n.tabs={};TABS.forEach(([k])=>{if(!f.get('tab_'+k))n.tabs[k]=false});if(await saveCfg(n,'تعديل الإعدادات يدوياً'))admin()}}
 function adQs(){const ap=$('#ap');const s=AD.qsrch.trim();const found=s?QB.filter(q=>q.q.includes(s)||q.a.includes(s)).slice(0,30):[];
  ap.innerHTML=`<h3>إضافة سؤال</h3><form id="qf"><div class="frm"><label>الموضوع<select name="t">${TOPICS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><label>المستوى<select name="l"><option value="1">سهل</option><option value="2" selected>متوسط</option><option value="3">صعب</option></select></label>
  <label class="full">السؤال<input name="q" required></label><label class="full">الإجابة الصحيحة<input name="a" required></label><label>خطأ 1<input name="w1" required></label><label>خطأ 2<input name="w2" required></label><label>خطأ 3<input name="w3" required></label><label class="full">الشرح<input name="e"></label></div><button class="btn p" type="submit">إضافة</button></form>
@@ -235,16 +268,42 @@ function adQs(){const ap=$('#ap');const s=AD.qsrch.trim();const found=s?QB.filte
  <h3 style="margin-top:18px">إخفاء أسئلة من البنك الأساسي</h3><input class="inp" id="qsr" placeholder="ابحث بكلمة من السؤال" value="${esc(s)}"><ul class="wl">${found.map(q=>`<li>${esc(q.q)} <button class="lnk" data-hq="${q.id}">${CFG.hideQ.includes(q.id)?'إظهار':'إخفاء'}</button></li>`).join('')}</ul>${CFG.hideQ.length?`<p class="note">مخفي حالياً: ${CFG.hideQ.length} سؤال.</p>`:''}`;
  $('#qf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),n=clone(CFG);n.qs.push({id:'c'+Date.now(),t:f.get('t'),l:+f.get('l'),q:f.get('q'),a:f.get('a'),w:[f.get('w1'),f.get('w2'),f.get('w3')],e:f.get('e')||''});if(await saveCfg(n,'إضافة سؤال'))adQs()};
  const qs=$('#qsr');qs.oninput=()=>{AD.qsrch=qs.value;clearTimeout(adQs.t);adQs.t=setTimeout(()=>{adQs();const x=$('#qsr');x.focus();x.setSelectionRange(x.value.length,x.value.length)},400)}}
-function adContent(){const ap=$('#ap');ap.innerHTML=`<h3>إضافة درس</h3><form id="lf"><div class="frm"><label class="full">العنوان<input name="t" required></label><label>الموضوع<select name="top">${TOPICS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><label class="full">نص الدرس (افصل الفقرات بسطر فارغ)<textarea name="b" required style="min-height:140px"></textarea></label></div><button class="btn p" type="submit">إضافة الدرس</button></form>
- ${CFG.lessons.length?`<ul class="wl">${CFG.lessons.map(l=>`<li>${esc(l.t)} <button class="lnk" style="color:var(--bad)" data-dell="${esc(l.id)}">حذف</button></li>`).join('')}</ul>`:''}
+function adContent(){const ap=$('#ap');ap.innerHTML=`<h3>إضافة درس</h3><form id="lf"><div class="frm"><label class="full">العنوان<input name="t" required></label><label>الموضوع<select name="top">${TOPICS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><label>اللغة<select name="lang"><option value="ar">العربية</option><option value="en">English</option></select></label><label class="full">نص الدرس (افصل الفقرات بسطر فارغ، والعناوين تبدأ بـ ##، والنقاط تبدأ بـ -)<textarea name="b" required style="min-height:140px"></textarea></label></div><button class="btn p" type="submit">إضافة الدرس</button></form>
+ ${CFG.lessons.length?`<ul class="wl">${CFG.lessons.map(l=>`<li>${esc(l.t)} <span class="tag">${l.lang==='en'?'EN':'ع'}</span>${l.src?` <span class="note">من ${esc(l.src)}</span>`:''} <button class="lnk" style="color:var(--bad)" data-dell="${esc(l.id)}">حذف</button></li>`).join('')}</ul>`:''}
  <h3 style="margin-top:18px">إضافة بطاقة خبرة ميدانية</h3><form id="tf"><div class="frm"><label class="full">العنوان<input name="t" required></label><label class="full">النقاط (كل سطر نقطة)<textarea name="items" required></textarea></label></div><button class="btn p" type="submit">إضافة البطاقة</button></form>
  ${CFG.tips.length?`<ul class="wl">${CFG.tips.map((t,i)=>`<li>${esc(t.t)} <button class="lnk" style="color:var(--bad)" data-delt="${i}">حذف</button></li>`).join('')}</ul>`:''}`;
- $('#lf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),n=clone(CFG);n.lessons.push({id:'cl'+Date.now(),t:f.get('t'),top:f.get('top'),b:f.get('b')});if(await saveCfg(n,'إضافة درس'))adContent()};
+ $('#lf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),n=clone(CFG);n.lessons.push({id:'cl'+Date.now(),t:f.get('t'),top:f.get('top'),lang:f.get('lang')||'ar',b:f.get('b')});if(await saveCfg(n,'إضافة درس'))adContent()};
  $('#tf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),n=clone(CFG);n.tips.push({t:f.get('t'),items:String(f.get('items')).split('\n').map(s=>s.trim()).filter(Boolean)});if(await saveCfg(n,'إضافة بطاقة خبرة'))adContent()}}
+/* ---- files → lessons & quizzes ---- */
+const LIBS={pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',docx:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'};
+const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('lib'));document.head.appendChild(s)});
+async function fileText(f){const n=f.name.toLowerCase();if(n.endsWith('.pdf')){await loadScript(LIBS.pdf);pdfjsLib.GlobalWorkerOptions.workerSrc=LIBS.pdfw;const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';for(let i=1;i<=Math.min(pdf.numPages,80);i++){const p=await pdf.getPage(i);const c=await p.getTextContent();t+=c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n\n'}return t}
+ if(n.endsWith('.docx')){await loadScript(LIBS.docx);return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}if(/\.(txt|md|csv|html?)$/.test(n))return await f.text();throw new Error('type')}
+let FD={name:'',text:'',title:'',top:'basics',lang:'ar',n:10,busy:'',les:null,qs:null,msg:''};
+function adFiles(){const ap=$('#ap');const ai=AIOK();
+ ap.innerHTML=`<div class="ai"><h3>حوّل ملفاتك إلى دروس واختبارات</h3><p class="note" style="margin:4px 0 10px">ارفع ملف PDF أو Word (docx) أو نص (txt). يُستخرج النص على جهازك، ثم تحفظه درساً مباشرة، أو يرتّبه الذكاء الاصطناعي في درس منظم ويولّد منه أسئلة اختيار من متعدد.${ai?'':MODE==='gas'?' <b>الذكاء الاصطناعي غير مفعّل بعد:</b> ضع مفتاح Gemini في كود Google Apps Script (السطر الثاني). بدونه يمكنك حفظ الدروس فقط.':' الذكاء الاصطناعي غير متاح في هذا العرض.'}</p>
+ <label class="btn p" style="display:inline-flex;align-items:center;min-height:48px;cursor:pointer">اختر ملفاً<input type="file" id="ff" accept=".pdf,.docx,.txt,.md" hidden></label> <span class="note" id="fst">${esc(FD.busy||FD.msg||(FD.name?'الملف: '+FD.name:''))}</span></div>
+ ${FD.text?`<div class="card" style="margin-top:12px"><div class="frm"><label class="full">عنوان الدرس<input id="ft" value="${esc(FD.title)}"></label><label>الموضوع<select id="ftp">${TOPICS.map(([k,n])=>`<option value="${k}" ${FD.top===k?'selected':''}>${n}</option>`).join('')}</select></label><label>لغة الدرس والأسئلة<select id="flg"><option value="ar" ${FD.lang==='ar'?'selected':''}>العربية</option><option value="en" ${FD.lang==='en'?'selected':''}>English</option></select></label><label>عدد الأسئلة<select id="fn">${[5,10,15,20,30].map(n=>`<option ${FD.n==n?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label class="full">النص المستخرج (${FD.text.length.toLocaleString('en')} حرف، يمكنك تعديله)<textarea id="fx" style="min-height:180px">${esc(FD.text.slice(0,60000))}</textarea></label></div>
+ <div class="row"><button class="btn ok" data-a="fsave">حفظ كدرس كما هو</button><button class="btn p" data-a="fles" ${ai&&!FD.busy?'':'disabled'}>ترتيب الدرس بالذكاء</button><button class="btn y" data-a="fqz" ${ai&&!FD.busy?'':'disabled'}>توليد اختبار</button><button class="btn p" data-a="fboth" ${ai&&!FD.busy?'':'disabled'}>درس + اختبار معاً</button></div></div>`:''}
+ ${FD.les?`<div class="card" style="margin-top:12px"><h3>معاينة الدرس: ${esc(FD.les.t)}</h3><div class="lb" style="padding:0;max-height:320px;overflow:auto">${mdLite(FD.les.b)}</div></div>`:''}
+ ${FD.qs?`<div class="card" style="margin-top:12px"><h3>معاينة الأسئلة (${FD.qs.length})</h3><ol>${FD.qs.map(q=>`<li><b>${esc(q.q)}</b><br><span style="color:var(--ok)">✓ ${esc(q.a)}</span> <span class="note">· ${q.w.map(esc).join(' · ')}</span></li>`).join('')}</ol></div>`:''}
+ ${FD.les||FD.qs?`<div class="row" style="margin-top:10px"><button class="btn ok" data-a="fpub">نشر للمتعلمين</button><button class="btn ghost" data-a="fdrop">تجاهل</button></div>`:''}`;
+ $('#ff').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>15e6){gtoast('الملف أكبر من 15MB');return}FD={...FD,name:f.name,text:'',les:null,qs:null,msg:'',busy:'جارٍ استخراج النص…'};adFiles();try{let t=(await fileText(f)).replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();if(t.length<40)throw new Error('empty');FD.text=t;FD.title=f.name.replace(/\.[^.]+$/,'');FD.busy='';FD.msg='تم استخراج النص من '+f.name}catch(err){FD.busy='';FD.msg=err.message==='type'?'صيغة غير مدعومة. استخدم PDF أو docx أو txt.':err.message==='empty'?'لم أجد نصاً في الملف (قد يكون صوراً ممسوحة ضوئياً).':'تعذّر قراءة الملف.'}adFiles()};
+ const keep=()=>{const g=id=>$(id);if(g('#ft')){FD.title=g('#ft').value;FD.top=g('#ftp').value;FD.lang=g('#flg').value;FD.n=+g('#fn').value;FD.text=g('#fx').value}};['#ft','#ftp','#flg','#fn','#fx'].forEach(id=>{const x=$(id);if(x)x.onchange=keep});adFiles.keep=keep}
+async function filesAI(kind){adFiles.keep();const lang=FD.lang==='en'?'English':'العربية',src=FD.text.slice(0,24000);FD.busy=kind==='les'?'الذكاء الاصطناعي يرتّب الدرس…':kind==='qz'?'الذكاء الاصطناعي يكتب الأسئلة…':'الذكاء الاصطناعي يعمل على الدرس والأسئلة…';adFiles();
+ try{if(kind!=='qz'){const v=await aiJSON(`حوّل المادة التالية إلى درس تعليمي منظم ومختصر لمهندسي وفنيي الكهرباء باللغة: ${lang}. حافظ على المعلومات الصحيحة من المادة فقط ولا تخترع أرقاماً. استخدم عناوين تبدأ بـ "## " ونقاطاً تبدأ بـ "- " والقوانين في سطر مستقل. أعد JSON فقط: {"t":"عنوان الدرس","b":"نص الدرس"}\nالمادة:\n${src}`);if(!v||!v.b)throw{message:'رد غير صالح'};FD.les={t:String(v.t||FD.title),b:String(v.b).slice(0,30000)}}
+  if(kind!=='les'){const v=await aiJSON(`اكتب ${FD.n} سؤال اختيار من متعدد باللغة: ${lang}، مأخوذة فقط من المادة التالية، تقيس الفهم والتطبيق وليس الحفظ الحرفي. لكل سؤال إجابة صحيحة واحدة وثلاث إجابات خاطئة معقولة وشرح قصير. أعد JSON فقط: مصفوفة [{"q":"السؤال","a":"الإجابة الصحيحة","w":["خطأ1","خطأ2","خطأ3"],"e":"الشرح","l":1-3}]\nالمادة:\n${src}`);const arr=(Array.isArray(v)?v:(v&&(v.questions||v.items))||[]).filter(q=>q&&q.q&&q.a&&Array.isArray(q.w)&&q.w.length>=3);if(!arr.length)throw{message:'لم تُولَّد أسئلة'};FD.qs=arr.map(q=>({q:String(q.q),a:String(q.a),w:q.w.slice(0,3).map(String),e:String(q.e||''),l:Math.min(3,Math.max(1,+q.l||2))}))}
+  FD.busy='';FD.msg='جاهز للمراجعة. راجع ثم اضغط «نشر للمتعلمين».'}catch(e){FD.busy='';FD.msg='تعذّر: '+(e&&e.message?e.message:'حاول مرة أخرى')}if(AD.tab==='files'&&S.view==='admin')adFiles()}
+async function filesPublish(plain){if(plain)adFiles.keep();const n=clone(CFG),stamp=Date.now(),qset=FD.qs?'fs'+stamp:null;
+ if(plain||FD.les){const les=plain?{t:FD.title||FD.name,b:FD.text}:FD.les;n.lessons.push({id:'cl'+stamp,t:les.t,top:FD.top,lang:FD.lang,b:les.b.slice(0,30000),src:FD.name,qset})}
+ else if(qset)n.lessons.push({id:'cl'+stamp,t:FD.title||FD.name,top:FD.top,lang:FD.lang,b:FD.text.slice(0,12000),src:FD.name,qset});
+ if(FD.qs&&!plain)n.qs=n.qs.concat(FD.qs.map((q,i)=>({id:'c'+stamp+i,t:FD.top,l:q.l,q:q.q,a:q.a,w:q.w,e:q.e,set:qset,src:FD.name})));
+ if(await saveCfg(n,'ملف ← '+(plain?'درس':'درس واختبار')+': '+FD.name)){FD={name:'',text:'',title:'',top:'basics',lang:'ar',n:10,busy:'',les:null,qs:null,msg:'تم النشر. ستجده في «الدروس»، وزر «اختبار هذا الدرس» داخله.'};adFiles()}}
 function adAI(){const ap=$('#ap');const p=AD.prop;
  ap.innerHTML=`<div class="ai"><h3>اكتب التعديل الذي تريده</h3><p class="note" style="margin:4px 0 10px">يفهم Claude طلبك ويطبّقه على إعدادات التطبيق ومحتواه مباشرة لكل المستخدمين: الألوان، النصوص، الإعلانات، إظهار أو إخفاء الأقسام، إضافة أسئلة ودروس ونصائح، إعدادات الاختبار، وتنسيقات CSS. ترى ملخص التغيير قبل التطبيق، ويمكنك التراجع.</p>
  <textarea class="inp" id="aiT" placeholder="مثال: أضف 10 أسئلة صعبة عن المحولات، وغيّر اللون الأساسي إلى أخضر زيتي، واكتب إعلاناً عن مسابقة نهاية الشهر" style="min-height:110px">${esc(AD.req||'')}</textarea>
- <div class="row" style="margin-top:8px"><button class="btn p" data-a="aido" ${AD.busy||!SAMPLE?'disabled':''}>${AD.busy?'Claude يعمل…':'نفّذ بالذكاء الاصطناعي'}</button>${SAMPLE?'':'<span class="note">المساعد الذكي يحتاج Claude، فهو يعمل فقط في نسخة التطبيق داخل claude.ai. يمكنك تنفيذ التعديل هناك ثم «نسخ الإعدادات» ولصقها هنا في تبويب الإعدادات ← «استيراد».</span>'}</div>
+ <div class="row" style="margin-top:8px"><button class="btn p" data-a="aido" ${AD.busy||!AIOK()?'disabled':''}>${AD.busy?'الذكاء الاصطناعي يعمل…':'نفّذ بالذكاء الاصطناعي'}</button>${AIOK()?'':MODE==='gas'?'<span class="note">لتفعيل الذكاء الاصطناعي هنا: ضع مفتاح Gemini المجاني في السطر الثاني من كود Google Apps Script (انظر صفحة code.html) ثم انشر نسخة جديدة.</span>':'<span class="note">المساعد الذكي يحتاج Claude، فهو يعمل فقط في نسخة التطبيق داخل claude.ai. يمكنك تنفيذ التعديل هناك ثم «نسخ الإعدادات» ولصقها هنا في تبويب الإعدادات ← «استيراد».</span>'}</div>
  <div class="row" style="margin-top:8px">${['أضف 10 أسئلة صعبة عن المحولات','اجعل الألوان أخضر وذهبي','اكتب إعلاناً ترحيبياً للمتعلمين الجدد','أخفِ قسم الحاسبات','أضف درساً عن الإنارة الطارئة'].map(s=>`<button class="chip" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
  <div id="aip">${p?propHTML(p):''}</div>
  <p class="note" style="margin-top:12px">ما يحتاج تعديلاً في كود التطبيق نفسه (أجهزة محاكاة جديدة أو ميزات جديدة) لا يستطيع المساعد تطبيقه، وسيخبرك بذلك.</p>`;
@@ -253,7 +312,7 @@ function propHTML(p){if(p.impossible)return`<div class="warn"><b>لا يمكن �
  if(p.addQuestions?.length)L.push(`إضافة ${p.addQuestions.length} سؤالاً:\n`+p.addQuestions.slice(0,5).map(q=>'• '+q.q).join('\n')+(p.addQuestions.length>5?'\n…':''));if(p.removeQuestions?.length)L.push('حذف أسئلة: '+p.removeQuestions.length);if(p.hideQuestions?.length)L.push('إخفاء أسئلة: '+p.hideQuestions.length);if(p.unhideQuestions?.length)L.push('إظهار أسئلة: '+p.unhideQuestions.length);
  if(p.addLessons?.length)L.push('إضافة دروس: '+p.addLessons.map(l=>l.t).join('، '));if(p.removeLessons?.length)L.push('حذف دروس: '+p.removeLessons.length);if(p.addTips?.length)L.push('إضافة بطاقات خبرة: '+p.addTips.map(t=>t.t).join('، '));if(p.removeTips?.length)L.push('حذف بطاقات: '+p.removeTips.length);
  return`<div class="card" style="margin-top:12px"><h3>معاينة التعديل</h3><p>${esc(p.summary||'')}</p><div class="diff">${esc(L.join('\n\n')||'لا تغييرات')}</div><div class="row"><button class="btn ok" data-a="aiapply" ${L.length?'':'disabled'}>تطبيق</button><button class="btn ghost" data-a="aicancel">إلغاء</button></div></div>`}
-async function aiDo(){const t=($('#aiT')||{}).value?.trim();if(!t||!SAMPLE)return;AD.req=t;AD.busy=true;AD.prop=null;adAI();
+async function aiDo(){const t=($('#aiT')||{}).value?.trim();if(!t||!AIOK())return;AD.req=t;AD.busy=true;AD.prop=null;adAI();
  const cur={title:CFG.title,subtitle:CFG.subtitle,heroTitle:CFG.heroTitle,heroText:CFG.heroText,announce:CFG.announce,accent:CFG.accent,accent2:CFG.accent2,tabs:CFG.tabs,test:CFG.test,css:CFG.css,customQuestions:CFG.qs.map(q=>({id:q.id,t:q.t,q:q.q})),hidden:CFG.hideQ,customLessons:CFG.lessons.map(l=>({id:l.id,t:l.t})),customTips:CFG.tips.map((x,i)=>({i,t:x.t}))};
  const prompt=`أنت مساعد يعدّل إعدادات ومحتوى تطبيق تعليمي عربي للكهرباء. لا تستطيع تعديل الكود، فقط هذه الإعدادات.
 المفاتيح المسموحة داخل "set": title, subtitle, heroTitle, heroText, announce (نص إعلان في الرئيسية، "" للإخفاء), accent و accent2 (ألوان hex بصيغة #rrggbb، accent للون الأساسي و accent2 للون الثانوي الفاتح), tabs (كائن مفاتيحه من path, lab, faults, test, lessons, calc, field, mine وقيمته false للإخفاء أو true للإظهار), test ({"n":5-100 عدد الأسئلة الافتراضي,"pass":نسبة النجاح,"timer":boolean,"ai":boolean}), css (CSS إضافي؛ المتغيرات: --bg --hd --ink --mut --blue --blue2 --yel --line --card --ok --bad؛ عناصر: header, nav, .hero, .act, .card, .panel, .kpi, .q, .opt, #lab).
@@ -263,7 +322,7 @@ async function aiDo(){const t=($('#aiT')||{}).value?.trim();if(!t||!SAMPLE)retur
 إذا كان الطلب يحتاج تعديل كود التطبيق (مثل جهاز محاكاة جديد أو ميزة غير موجودة) فأعد {"summary":"سبب عدم الإمكان واقتراح بديل بالإعدادات","impossible":true}.
 الإعدادات الحالية: ${JSON.stringify(cur)}
 طلب المسؤول: ${t}`;
- try{const v=await SAMPLE.json(prompt,{modelTier:'default'});AD.prop=normProp(v)}catch(e){AD.prop={impossible:true,summary:e&&e.code==='rate_limited'?'تم الوصول للحد المؤقت، حاول بعد قليل.':'تعذّر الحصول على رد. حاول مرة أخرى.'}}AD.busy=false;if(AD.tab==='ai'&&S.view==='admin')adAI()}
+ try{const v=await aiJSON(prompt);AD.prop=normProp(v)}catch(e){AD.prop={impossible:true,summary:e&&e.code==='rate_limited'?'تم الوصول للحد المؤقت، حاول بعد قليل.':'تعذّر الحصول على رد. '+(e&&e.message?'('+e.message+') ':'')+'حاول مرة أخرى.'}}AD.busy=false;if(AD.tab==='ai'&&S.view==='admin')adAI()}
 function normProp(v){if(!v||typeof v!=='object')throw 0;const p={summary:String(v.summary||''),impossible:!!v.impossible};const set={};const s=v.set||{};
  ['title','subtitle','heroTitle','heroText','announce','css'].forEach(k=>{if(typeof s[k]==='string')set[k]=s[k].slice(0,k==='css'?8000:600)});['accent','accent2'].forEach(k=>{if(okColor(s[k]))set[k]=s[k]});
  if(s.tabs&&typeof s.tabs==='object'){set.tabs={};TABS.forEach(([k])=>{if(typeof s.tabs[k]==='boolean')set.tabs[k]=s.tabs[k]})}
@@ -284,6 +343,9 @@ function loginView(){document.body.classList.remove('lab');header();st.innerHTML
  $('#lgf').onsubmit=async e=>{e.preventDefault();const k=$('#lgk').value;$('#lgm').textContent='جارٍ التحقق…';try{const j=await gget('check',{key:k});if(j&&j.ok){AKEY=k;OWNER=true;try{localStorage.setItem('ew3_ak',k)}catch(e){}applyCfg();go('admin')}else $('#lgm').textContent='كلمة المرور غير صحيحة.'}catch(e){$('#lgm').textContent='تعذّر الاتصال بالخادم.'}}}
 /* ================= events (main) ================= */
 st.addEventListener('click',e=>{let b;
+ if(b=e.target.closest('[data-lang]')){S.lang=b.dataset.lang;save();return go(S.view==='home'||!S.view?'home':S.view)}
+ if(b=e.target.closest('[data-tri]')){const[id,Lt]=b.dataset.tri.split(':');const o=LAWS.find(x=>x.id===id);$('#tf-'+id).textContent=o.f[Lt];$('#tn-'+id).textContent=o.n[Lt][LG()];b.closest('svg').querySelectorAll('[data-tri] text').forEach(t=>t.style.opacity=t.parentNode===b?'1':'.35');return}
+ if(b=e.target.closest('[data-qset]')){const qs=allQ().filter(q=>q.set===b.dataset.qset);return startQuiz({qs:shuf(qs).slice(0,30)})}
  if(b=e.target.closest('[data-go]'))return go(b.dataset.go);
  if(b=e.target.closest('[data-pre]'))return openPreset(b.dataset.pre);
  if(b=e.target.closest('[data-build]'))return openBuild(b.dataset.build);
@@ -315,7 +377,7 @@ st.addEventListener('click',e=>{let b;
  else if(v==='aiq')aiQuestions();
  else if(v==='aisave'){const qs=finishQuiz.ai||[];const n=clone(CFG);n.qs=n.qs.concat(qs.map((q,i)=>({id:'c'+Date.now()+i,t:q.t,l:q.l,q:q.q,a:q.a,w:q.w,e:q.e})));saveCfg(n,'إضافة '+qs.length+' أسئلة ذكية').then(ok=>{if(ok)a.disabled=true})}
  else if(v==='adreload')adUsers();
- else if(v==='aido')aiDo();else if(v==='aiapply')aiApply();else if(v==='aicancel'){AD.prop=null;adAI()}
+ else if(v==='aido')aiDo();else if(v==='fsave')filesPublish(true);else if(v==='fles')filesAI('les');else if(v==='fqz')filesAI('qz');else if(v==='fboth')filesAI('both');else if(v==='fpub')filesPublish(false);else if(v==='fdrop'){FD.les=null;FD.qs=null;adFiles()}else if(v==='aiapply')aiApply();else if(v==='aicancel'){AD.prop=null;adAI()}
  else if(v==='cfgundo')cfgUndo();else if(v==='cfgexp')cfgExport();else if(v==='cfgimp')cfgImport();else if(v==='logout'){OWNER=false;AKEY='';try{localStorage.removeItem('ew3_ak')}catch(e){}applyCfg();go('home')}
  else if(v==='cfgreset'){if(a.dataset.c){saveCfg(Object.assign(clone(DEF_CFG),{qs:CFG.qs,lessons:CFG.lessons,tips:CFG.tips,log:CFG.log}),'استعادة الإعدادات الافتراضية').then(ok=>ok&&admin())}else{a.dataset.c=1;a.textContent='اضغط للتأكيد'}}
 });
@@ -524,7 +586,7 @@ function loop(){const now=performance.now();const dt=Math.min(0.15,(now-last)/10
 /* ---------- boot ---------- */
 applyCfg();header();
 const hv=location.hash.slice(1);if(VIEWS.includes(hv))S.view=hv;
-connect().finally(()=>{applyCfg();header();if(!S.name)return regView();go(S.view||'home')});
-setTimeout(()=>{if(!S.name&&!$('#rf'))regView()},2500);
+connect().finally(()=>{applyCfg();header();go(S.view||'home')});
+setTimeout(()=>{if(!S.lang&&!$('[data-lang]'))langView();else if(S.lang&&!S.name&&!$('#rf'))regView()},2500);
 loop();
 }
