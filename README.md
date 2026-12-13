@@ -1,1 +1,7 @@
-# Electrical-ENG
+# ورشة الكهربائي
+
+تطبيق عربي تفاعلي لتعلّم الكهرباء نظرياً وعملياً: مسار تعليمي، مختبر توصيل بمحاكاة حية، تحديات أعطال، اختبارات، دروس وحاسبات.
+
+الرابط: https://riyadhbzns-oss.github.io/Electrical-ENG/
+
+كود الخادم (Google Apps Script): code.html
