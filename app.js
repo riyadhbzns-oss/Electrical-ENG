@@ -16,7 +16,7 @@ const save=()=>{try{localStorage.setItem('ew3',JSON.stringify(S))}catch(e){}};
 
 /* ---------- config ---------- */
 const TABS=[['path',''+T('المسار')+''],['lab',''+T('المختبر')+''],['laws',''+T('القوانين')+''],['faults',''+T('الأعطال والتحديات')+''],['test',''+T('الاختبار')+''],['lessons',''+T('الدروس')+''],['calc',''+T('الحاسبات')+''],['field',''+T('خبرات ميدانية')+''],['mine',''+T('نتائجي')+'']];
-const DEF_CFG={title:''+T('ورشة الكهربائي')+'',subtitle:''+T('تعلّم الكهرباء بيدك: نظري وعملي')+'',heroTitle:''+T('تعلّم الكهرباء كما تُمارَس في الموقع')+'',heroTitleEn:'Learn electrical work the way it is done on site',heroTextEn:'A step-by-step path, a wiring lab with real simulation, faults to diagnose yourself, and easy-to-memorise formulas.',heroText:''+T('مسار خطوة بخطوة، مختبر توصيل بمحاكاة حقيقية، أعطال تشخّصها بنفسك، وأكثر من 220 سؤالاً في كل مواضيع الكهرباء.')+'',announce:'',accent:'#5b74f0',accent2:'#ffd88a',tabs:{},test:{n:20,pass:60,timer:false,ai:true},qs:[],hideQ:[],lessons:[],tips:[],css:'',log:[]};
+const DEF_CFG={title:''+T('ورشة الكهربائي')+'',subtitle:''+T('تعلّم الكهرباء بيدك: نظري وعملي')+'',heroTitle:''+T('تعلّم الكهرباء كما تُمارَس في الموقع')+'',heroTitleEn:'Learn electrical work the way it is done on site',heroTextEn:'A step-by-step path, a wiring lab with real simulation, faults to diagnose yourself, and easy-to-memorise formulas.',heroText:''+T('مسار خطوة بخطوة، مختبر توصيل بمحاكاة حقيقية، محاكيات للموقع، شهادات، وأكثر من 290 سؤالاً في كل مواضيع الكهرباء.')+'',announce:'',accent:'#5b74f0',accent2:'#ffd88a',tabs:{},test:{n:20,pass:60,timer:false,ai:true},qs:[],hideQ:[],lessons:[],tips:[],css:'',log:[]};
 let CFG=clone(DEF_CFG);
 const okColor=c=>/^#[0-9a-fA-F]{6}$/.test(c||'');
 function applyCfg(){CFG=Object.assign(clone(DEF_CFG),CFG);CFG.test=Object.assign({},DEF_CFG.test,CFG.test||{});
@@ -82,7 +82,7 @@ function go(v){if(!VIEWS.includes(v))v='home';if(v==='admin'&&!OWNER){if(MODE===
  S.view=v;save();if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
  if(!S.lang)return langView();if(!S.name)return regView();document.body.classList.toggle('lab',v==='lab');header();
  if(v==='lab'){labEnter();return}render();window.scrollTo({top:0})}
-function render(){({home,path,faults,test:testPanel,lessons,laws,calc,field,mine,admin})[S.view]?.()}
+function render(){const f=({home,path,faults,test:testPanel,lessons,laws,calc,field,mine,admin})[S.view]||(typeof PRO_V!=='undefined'&&PRO_V[S.view]);if(f)f()}
 /*@noT*/function langView(){document.body.classList.remove('lab');document.documentElement.dir='rtl';header();st.innerHTML=`<div class="hero" style="grid-template-columns:minmax(0,1fr);text-align:center"><div><h2>اختر اللغة · Choose your language</h2><p style="margin:10px auto 18px">ستظهر الدروس والقوانين باللغة التي تختارها، ويمكنك تغييرها في أي وقت من أعلى الصفحة.<br><span dir="ltr">Lessons and formulas will appear in your language. You can switch any time from the top bar.</span></p><div class="cta" style="justify-content:center"><button class="b1" data-lang="ar" style="min-width:150px;font-size:20px">العربية</button><button class="b1" data-lang="en" style="min-width:150px;font-size:20px;background:#fff;color:var(--blue)">English</button></div></div></div>`}/*@T*/
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==S.view)go(v)});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
@@ -210,7 +210,7 @@ let AT=null;
 function answer(i){const it=R.qs[R.i];if(it.c!=null)return;stopQT();it.c=i;const ok=i>=0&&it.o[i]===it.q.a;if(ok){R.ok++;delete S.wrong[it.q.id]}else if(it.q.id)S.wrong[it.q.id]=1;save();drawQ();if(ok&&S.cfg.auto){clearTimeout(AT);AT=setTimeout(()=>{if(R&&R.qs[R.i]===it)qnext()},1600)}}
 function qnext(){clearTimeout(AT);if(!R)return;if(R.i+1<R.qs.length){R.i++;drawQ()}else finishQuiz()}
 const starsOf=p=>p>=90?3:p>=70?2:p>=50?1:0;
-function finishQuiz(){const n=R.qs.filter(x=>x.c!=null).length||1,pct=Math.round(R.ok/n*100),o=R.o;const wrong=R.qs.filter(x=>x.c!=null&&x.q.a!==x.o[x.c]);
+function finishQuiz(){const n=R.qs.filter(x=>x.c!=null).length||1,pct=Math.round(R.ok/n*100),o=R.o;if(o.final&&typeof PRO_final==='function')PRO_final(R.ok,R.qs.length);const wrong=R.qs.filter(x=>x.c!=null&&x.q.a!==x.o[x.c]);
  if(o.tag&&pct>=CFG.test.pass)S.done.quiz[o.tag]=1;const topics=[...new Set(R.qs.map(x=>x.q.t))];
  saveAttempt({type:'quiz',title:o.ai?''+T('أسئلة ذكية')+'':topics.length>3?''+T('متنوع')+'':topics.map(topicName).join(''+T('،')+' '),correct:R.ok,total:n,pct,wrong:wrong.map(x=>x.q.q.slice(0,80)).slice(0,20)});
  addXP(R.ok*2+(pct===100?10:0),''+T('الاختبار')+'');const aiQs=o.ai?R.qs.map(x=>x.q):null;const s=starsOf(pct);
@@ -582,6 +582,246 @@ function loop(){const now=performance.now();const dt=Math.min(0.15,(now-last)/10
   if(LM.kind==='fault'&&!LM.done&&now-ctxT>1000){ctxT=now;const t=Math.floor((Date.now()-LM.t0)/1000);const el=$('#ftm');if(el)el.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
   if(now-(loop.sv||0)>4000){loop.sv=now;persist()}}
  setTimeout(loop,70)}
+
+/* ورشة الكهربائي — إضافات احترافية: المحاكيات، المخطط أحادي الخط، الشهادات والاختبار النهائي، المراجعة اليومية، تقارير الاستلام، رسومات الدروس */
+/*@noT*/
+const L=(a,e)=>((typeof S!=='undefined'&&S.lang)?S.lang:window.EW_LANG)==='en'?e:a;
+const PRO_TABS=[['sim',['المحاكيات','Simulators']],['review',['المراجعة اليومية','Daily review']],['reports',['تقارير الاستلام','Test reports']],['cert',['الشهادات','Certificates']]];
+const PRO_V={};
+const fx=(v,d=2)=>Number.isFinite(v)?(+v.toFixed(d)).toLocaleString('en-US'):'—';
+const today=()=>new Date().toISOString().slice(0,10);
+const dayN=()=>Math.floor(Date.now()/864e5);
+
+/* ================= رسومات أصلية للدروس ================= */
+const FIG={
+cable(){const en=window.EW_LANG==='en';const lb=en?['Conductor (Cu/Al)','Inner semi-con','XLPE insulation','Outer semi-con','Copper screen','Bedding / filler','Armour (SWA)','Outer sheath PVC/PE']:['الموصل (نحاس/ألمنيوم)','شبه موصل داخلي','عزل XLPE','شبه موصل خارجي','حجب نحاسي','حشو / فرشة','تسليح SWA','غلاف خارجي PVC/PE'];
+ const r=[26,31,58,63,68,80,90,100],col=['#d98b3a','#333','#f4f6fb','#333','#c87533','#b8c2d6','#7d8796','#2b2f3a'];
+ let c='';for(let i=r.length-1;i>=0;i--)c+=`<circle cx="120" cy="120" r="${r[i]}" fill="${col[i]}" ${i===6?'stroke="#5e6775" stroke-dasharray="3 3" stroke-width="6"':''}/>`;
+ for(let k=0;k<12;k++){const a=k/12*Math.PI*2;c+=`<circle cx="${120+16*Math.cos(a)}" cy="${120+16*Math.sin(a)}" r="6" fill="#e9a35a" stroke="#b56d24"/>`}c+=`<circle cx="120" cy="120" r="7" fill="#e9a35a" stroke="#b56d24"/>`;
+ const ys=[22,50,78,106,134,162,190,218];let t='';
+ lb.forEach((s,i)=>{const rr=(i?(r[i]+r[i-1])/2:14),ang=-0.9+i*0.26,x=120+rr*Math.cos(ang),y=120+rr*Math.sin(ang);t+=`<polyline points="${x},${y} 238,${ys[i]} 250,${ys[i]}" fill="none" stroke="#5b74f0" stroke-width="1.3"/><circle cx="${x}" cy="${y}" r="2.5" fill="#5b74f0"/><text x="256" y="${ys[i]+6}" font-size="17" fill="#23293a">${s}</text>`});
+ return `<figure class="fig"><svg viewBox="0 0 470 240" direction="ltr">${c}${t}</svg><figcaption>${en?'Cross-section of a single-core MV XLPE cable':'مقطع كابل جهد متوسط XLPE أحادي القلب'}</figcaption></figure>`},
+trafo(){const en=window.EW_LANG==='en';const T2=(a,e)=>en?e:a;
+ const items=[[T2('خزان التمدد','Conservator'),262,40],[T2('مرحل بوخلز','Buchholz relay'),214,78],[T2('عوازل الجهد العالي','HV bushings'),118,30],[T2('عوازل الجهد المنخفض','LV bushings'),60,70],[T2('مغير اللفات','Tap changer'),150,118],[T2('الخزان والزيت','Tank & oil'),130,190],[T2('مشعات التبريد','Radiators'),300,170],[T2('صمام تنفيس الضغط','Pressure relief'),70,100],[T2('ترمومتر الزيت','Oil thermometer'),230,118],[T2('نقطة التأريض','Earth terminal'),80,262]];
+ let s=`<rect x="60" y="90" width="200" height="170" rx="8" fill="#9aa8c0" stroke="#4a5568" stroke-width="2"/><rect x="66" y="96" width="188" height="20" fill="#b7c3d8"/>`;
+ for(let i=0;i<5;i++)s+=`<rect x="${264+i*10}" y="110" width="7" height="130" rx="2" fill="#7e8ca6"/>`;s+=`<line x1="262" y1="115" x2="312" y2="115" stroke="#4a5568" stroke-width="3"/><line x1="262" y1="235" x2="312" y2="235" stroke="#4a5568" stroke-width="3"/>`;
+ s+=`<rect x="230" y="28" width="90" height="28" rx="14" fill="#9aa8c0" stroke="#4a5568" stroke-width="2"/><rect x="240" y="40" width="40" height="10" fill="#e8c46a"/><path d="M245 56 V78 H214 V90" fill="none" stroke="#4a5568" stroke-width="4"/><rect x="204" y="70" width="20" height="14" rx="3" fill="#e66"/>`;
+ [100,140,180].forEach(x=>{s+=`<rect x="${x-6}" y="40" width="12" height="50" rx="4" fill="#c9773a"/>`;for(let k=0;k<5;k++)s+=`<rect x="${x-10}" y="${44+k*9}" width="20" height="5" rx="2" fill="#a85b25"/>`});
+ [76,92,108,124].forEach(x=>s+=`<rect x="${x-4}" y="74" width="8" height="16" rx="2" fill="#c9773a"/>`);
+ s+=`<circle cx="150" cy="128" r="9" fill="#ffd88a" stroke="#4a5568"/><rect x="74" y="100" width="12" height="8" fill="#e66"/><circle cx="230" cy="128" r="8" fill="#fff" stroke="#4a5568"/><rect x="74" y="252" width="14" height="8" fill="#3b9b5b"/><rect x="58" y="260" width="204" height="10" fill="#4a5568"/>`;
+ let lab='';items.forEach(([t,x,y],i)=>{const ly=18+i*26;lab+=`<polyline points="${x},${y} 340,${ly} 348,${ly}" fill="none" stroke="#5b74f0" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="3" fill="#5b74f0"/><text x="352" y="${ly+6}" font-size="16" fill="#23293a">${t}</text>`});
+ return `<figure class="fig"><svg viewBox="0 0 520 280" direction="ltr">${s}${lab}</svg><figcaption>${T2('الأجزاء الرئيسية لمحول التوزيع المعزول بالزيت','Main parts of an oil-immersed distribution transformer')}</figcaption></figure>`},
+megger(){const en=window.EW_LANG==='en';const T2=(a,e)=>en?e:a;
+ return `<figure class="fig"><svg viewBox="0 0 480 220" direction="ltr"><rect x="20" y="40" width="130" height="130" rx="14" fill="#ffd88a" stroke="#8a6d1f" stroke-width="2"/><rect x="36" y="56" width="98" height="44" rx="6" fill="#1d2433"/><text x="85" y="86" font-size="20" fill="#7CFC9A" text-anchor="middle" font-family="monospace">2.4 GΩ</text><text x="85" y="122" font-size="13" text-anchor="middle">MEGGER 5kV</text><circle cx="55" cy="150" r="9" fill="#e44"/><circle cx="115" cy="150" r="9" fill="#222"/><text x="55" y="186" font-size="13" text-anchor="middle">L (−)</text><text x="115" y="186" font-size="13" text-anchor="middle">E (+)</text>
+ <rect x="290" y="40" width="160" height="120" rx="60" fill="#cfd8e6" stroke="#4a5568" stroke-width="2"/><path d="M320 100 q10 -25 20 0 t20 0 t20 0 t20 0" fill="none" stroke="#c87533" stroke-width="5"/><text x="370" y="66" font-size="13" text-anchor="middle">${T2('الملفات (U-V-W مقصورة)','Windings (U-V-W shorted)')}</text><text x="370" y="150" font-size="13" text-anchor="middle">${T2('الجسم','Frame')}</text>
+ <path d="M55 150 C150 210 250 120 320 100" fill="none" stroke="#e44" stroke-width="3"/><path d="M115 150 C200 230 300 200 330 158" fill="none" stroke="#222" stroke-width="3"/><circle cx="330" cy="158" r="5" fill="#222"/>
+ <text x="240" y="22" font-size="13.5" text-anchor="middle" fill="#a33">${T2('افصل التغذية، فك الوصلة، ثم فرّغ الشحنة بعد القياس','Isolate, uncouple, and discharge after the test')}</text></svg><figcaption>${T2('توصيل الميجر لقياس عزل الملفات مع الجسم','Megger connection: windings to frame')}</figcaption></figure>`},
+sag(){const en=window.EW_LANG==='en';const T2=(a,e)=>en?e:a;
+ return `<figure class="fig"><svg viewBox="0 0 480 200" direction="ltr"><rect x="40" y="30" width="10" height="150" fill="#7d8796"/><rect x="430" y="30" width="10" height="150" fill="#7d8796"/><line x1="0" y1="180" x2="480" y2="180" stroke="#7a5" stroke-width="4"/><path d="M50 40 Q240 160 430 40" fill="none" stroke="#c87533" stroke-width="3"/><line x1="50" y1="40" x2="430" y2="40" stroke="#5b74f0" stroke-dasharray="5 4"/><line x1="240" y1="40" x2="240" y2="100" stroke="#e44" stroke-width="2"/><text x="248" y="76" font-size="14" fill="#e44">S ${T2('الترخيم','sag')}</text><line x1="240" y1="100" x2="240" y2="180" stroke="#3b9b5b" stroke-width="2" stroke-dasharray="4 3"/><text x="248" y="146" font-size="14" fill="#3b9b5b">${T2('الخلوص الأرضي','ground clearance')}</text><text x="240" y="24" font-size="14" text-anchor="middle">l = ${T2('البحر (Span)','span')}</text><text x="240" y="198" font-size="13" text-anchor="middle">S = w·l² / 8T</text></svg><figcaption>${T2('الترخيم بين برجين متساويي الارتفاع','Sag between two supports of equal height')}</figcaption></figure>`}};
+(function addFigs(){const map={ugcable:'cable',trtest:'trafo',hvtest:'megger',tline:'sag',trafo:'trafo',cables:'cable'};
+ if(typeof LESSONS!=='undefined')LESSONS.forEach(l=>{if(map[l.id]&&window.EW_LANG!=='en')l.b=FIG[map[l.id]]()+l.b});
+ if(typeof LESSONS_EN!=='undefined'&&window.EW_LANG==='en')for(const k in map)if(LESSONS_EN[k])LESSONS_EN[k].b=FIG[map[k]]()+LESSONS_EN[k].b})();
+
+/* ================= المحاكيات ================= */
+const MEG_EQ=[
+ {id:'lvc',ar:'كابل جهد منخفض 0.6/1 ك.ف',en:'LV cable 0.6/1 kV',kv:1,v:1000,min:1,kind:'cable'},
+ {id:'mv11',ar:'كابل جهد متوسط 6.35/11 ك.ف',en:'MV cable 6.35/11 kV',kv:11,v:5000,min:11,kind:'cable'},
+ {id:'mv33',ar:'كابل 19/33 ك.ف',en:'33 kV cable 19/33 kV',kv:33,v:5000,min:33,kind:'cable'},
+ {id:'lvm',ar:'محرك 400V ‏37kW',en:'400 V motor 37 kW',kv:0.4,v:500,min:5,kind:'motor'},
+ {id:'mvm',ar:'محرك 6.6 ك.ف ‏1.2MW',en:'6.6 kV motor 1.2 MW',kv:6.6,v:5000,min:100,kind:'motor'},
+ {id:'tr',ar:'محول 11/0.415 ك.ف ‏1500kVA (HV–أرض)',en:'11/0.415 kV 1500 kVA transformer (HV–earth)',kv:11,v:5000,min:1000,kind:'trafo'}];
+const MEG_V=[250,500,1000,2500,5000];
+let MG=null;
+function megNew(){const e=MEG_EQ[Math.random()*MEG_EQ.length|0],r=Math.random();const st=r<0.45?'good':r<0.75?'moist':'bad';
+ let R1,PI;if(st==='good'){R1=e.min*(5+Math.random()*60);PI=2.1+Math.random()*2}else if(st==='moist'){R1=e.min*(1.3+Math.random()*3);PI=1.05+Math.random()*0.45}else{R1=e.min*(0.05+Math.random()*0.6);PI=0.9+Math.random()*0.4}
+ MG={e,st,R1,R10:R1*PI,v:0,phase:'volt',score:0,read:0}}
+function megFmt(m){return m>=1000?fx(m/1000,2)+' GΩ':m>=1?fx(m,1)+' MΩ':fx(m*1000,0)+' kΩ'}
+PRO_V.sim=function(){const tab=S.simTab||'meg';
+ st.innerHTML=`<div class="panel" style="margin-bottom:14px"><h2>${L('المحاكيات العملية','Practical simulators')}</h2><p class="lead" style="margin:0">${L('تدرّب على قرارات الموقع: اختيار جهد الميجر والحكم على العزل، حساب الترخيم، والتبديل الآمن في محطة فرعية.','Practise site decisions: pick the megger voltage and judge insulation, calculate sag, and switch a substation feeder safely.')}</p></div>
+ <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">${[['meg',L('محاكي الميجر','Megger simulator')],['sld',L('المخطط أحادي الخط','Single-line diagram')],['sag',L('حاسبة الترخيم','Sag calculator')]].map(([k,n])=>`<button class="chip" data-p="simtab" data-k="${k}" aria-pressed="${tab===k}">${n}</button>`).join('')}</div><div id="simb"></div>`;
+ ({meg:megView,sld:sldView,sag:sagView})[tab]()};
+function megView(){if(!MG)megNew();const e=MG.e,b=$('#simb');
+ const disp=MG.phase==='volt'?'— — —':MG.phase==='run'?megFmt(MG.read):megFmt(MG.R10);
+ let body='';
+ if(MG.phase==='volt')body=`<h3>${L('١) اختر جهد الاختبار المناسب','1) Choose the right test voltage')}</h3><div class="row" style="gap:8px;flex-wrap:wrap">${MEG_V.map(v=>`<button class="btn" data-p="megv" data-v="${v}">${v>=1000?v/1000+' kV':v+' V'} DC</button>`).join('')}</div>`;
+ else if(MG.phase==='ready')body=`<div class="fb ${MG.vok?'ok':'no'}"><p>${MG.vok?L('اختيار صحيح.','Correct choice.'):L('الأنسب: ','Better: ')+(e.v>=1000?e.v/1000+' kV':e.v+' V')+L(' لهذا الجهاز.',' for this equipment.')}</p></div><button class="btn p" data-p="megrun">${L('▶ ابدأ القياس 10 دقائق (محاكاة سريعة)','▶ Start 10-minute test (fast simulation)')}</button>`;
+ else if(MG.phase==='run')body=`<p>${L('جارٍ القياس…','Measuring…')}</p>`;
+ else if(MG.phase==='judge')body=`<table class="t"><tr><th>${L('القراءة بعد 1 دقيقة','Reading at 1 min')}</th><td><b>${megFmt(MG.R1)}</b></td></tr><tr><th>${L('القراءة بعد 10 دقائق','Reading at 10 min')}</th><td><b>${megFmt(MG.R10)}</b></td></tr><tr><th>${L('أقل قيمة مقبولة','Minimum acceptable')}</th><td>${megFmt(e.min)}</td></tr></table>
+ <div class="frm"><label>${L('احسب PI = R10 ÷ R1','Work out PI = R10 ÷ R1')}<input id="mpi" type="number" step="0.01" inputmode="decimal"></label></div>
+ <h3>${L('٢) ما حكمك؟','2) Your verdict?')}</h3><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ok" data-p="megj" data-j="good">${L('سليم — يُشغّل','Healthy — energise')}</button><button class="btn y" data-p="megj" data-j="moist">${L('رطوبة/تلوث — جفّف وأعد','Moisture/dirt — dry and retest')}</button><button class="btn" style="background:#ffd9d9" data-p="megj" data-j="bad">${L('عزل منهار — لا يُشغّل','Failed — do not energise')}</button></div>`;
+ else body=MG.res+`<button class="btn p" data-p="megnew" style="margin-top:10px">${L('جهاز جديد','Next equipment')}</button>`;
+ b.innerHTML=`<div class="card"><div class="row" style="gap:16px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 160 120" style="width:160px;flex:none" direction="ltr"><rect x="4" y="4" width="152" height="112" rx="14" fill="#ffd88a" stroke="#8a6d1f" stroke-width="2"/><rect x="16" y="16" width="128" height="44" rx="6" fill="#1d2433"/><text x="80" y="46" font-size="${disp.length>9?16:20}" fill="#7CFC9A" text-anchor="middle" font-family="monospace">${disp}</text><text x="80" y="80" font-size="12" text-anchor="middle">${MG.v?(MG.v>=1000?MG.v/1000+' kV':MG.v+' V')+' DC':'INSULATION TESTER'}</text><circle cx="40" cy="100" r="7" fill="#e44"/><circle cx="120" cy="100" r="7" fill="#222"/></svg>
+ <div style="flex:1;min-width:200px"><span class="tag">${L('الجهاز','Equipment')}</span><h3 style="margin:6px 0">${L(e.ar,e.en)}</h3><p class="lead" style="margin:0">${L('تم عزله وفصل أطرافه وتأريضه قبل القياس.','Isolated, terminals disconnected and earthed before testing.')}</p></div></div><div style="margin-top:12px">${body}</div></div>
+ <p class="lead" style="margin-top:10px">${L('النقاط','Score')}: <b>${S.megScore||0}</b></p>`}
+function megJudge(j){const e=MG.e,pi=MG.R10/MG.R1,u=parseFloat(($('#mpi')||{}).value);const piOk=Math.abs(u-pi)<=0.06;const ok=j===MG.st;
+ const why=MG.st==='good'?L(`القراءة أعلى بكثير من الحد الأدنى (${megFmt(e.min)}) وPI = ${fx(pi)} ≥ 2: عزل جاف وسليم.`,`Reading well above the minimum (${megFmt(e.min)}) and PI = ${fx(pi)} ≥ 2: dry, healthy insulation.`):MG.st==='moist'?L(`القراءة فوق الحد لكن PI = ${fx(pi)} أقل من 2: مؤشر رطوبة أو تلوث. جفّف (تسخين/تنظيف) ثم أعد القياس.`,`Reading above the minimum but PI = ${fx(pi)} is below 2: moisture or contamination. Dry/clean and retest.`):L(`القراءة أقل من الحد الأدنى ${megFmt(e.min)}: لا تُشغّل الجهاز؛ حدّد مكان الضعف وأصلحه.`,`Reading below the ${megFmt(e.min)} minimum: do not energise; locate and repair the weakness.`);
+ const pts=(ok?10:0)+(piOk?5:0)+(MG.vok?5:0);S.megScore=(S.megScore||0)+pts;save();if(pts)addXP(Math.round(pts/5),L('محاكي الميجر','Megger simulator'));
+ MG.res=`<div class="fb ${ok?'ok':'no'}"><h3>${ok?L('حكم صحيح','Correct verdict'):L('ليس هذا الحكم','Not the right verdict')}</h3><p>${why}</p><p>PI ${L('الصحيح','correct')} = <b>${fx(pi)}</b> ${Number.isFinite(u)?(piOk?'✓':'✗ ('+fx(u)+')'):''} · +${pts} ${L('نقطة','pts')}</p><p>⚠️ ${L('بعد القياس فرّغ الشحنة بتأريض الموصلات.','After testing, discharge by earthing the conductors.')}</p></div>`;MG.phase='done';megView()}
+
+/* ---------- SLD switching ---------- */
+const SLD0=()=>({cb:1,ds1:1,ds2:1,es:0,ver:0,lock:0,task:'iso',log:[],err:0,done:0});
+let SL=null;
+function sldLive(){return SL.cb&&SL.ds1&&SL.ds2}
+function sldAct(k){const s=SL;let msg='',ok=true;const lg=m=>s.log.unshift(m);
+ const block=m=>{ok=false;s.err++;lg('⛔ '+m)};
+ if(k==='cb'){if(!s.cb&&s.es)block(L('تداخل: لا يُغلق القاطع وسكينة الأرضي مغلقة.','Interlock: the breaker cannot close while the earth switch is closed.'));else if(!s.cb&&s.lock)block(L('القاطع مقفول بقفل العزل (LOTO).','The breaker is under a LOTO lock.'));else{s.cb^=1;lg((s.cb?'🔌 ':'⭘ ')+L(s.cb?'تم غلق القاطع':'تم فتح القاطع',s.cb?'Breaker closed':'Breaker opened'))}}
+ else if(k==='ds1'||k==='ds2'){const n=k==='ds1'?L('سكينة القضبان','bus disconnector'):L('سكينة الخط','line disconnector');if(s.cb)block(L(`تداخل: لا تُشغّل ${n} والقاطع مغلق — السكينة لا تقطع حملاً.`,`Interlock: you can’t operate the ${n} with the breaker closed — disconnectors don’t break load.`));else if(s.es&&!s[k])block(L('افتح سكينة الأرضي أولاً.','Open the earth switch first.'));else if(s.lock)block(L('أزل قفل العزل أولاً.','Remove the LOTO lock first.'));else{s[k]^=1;s.ver=0;lg((s[k]?'🔌 ':'⭘ ')+(s[k]?L('غُلقت ','Closed '):L('فُتحت ','Opened '))+n)}}
+ else if(k==='ver'){if(s.ds1||s.ds2||s.cb){s.err++;lg('⚡ '+L('الكاشف يبيّن وجود جهد! لا تكمل.','The detector shows voltage! Do not proceed.'))}else{s.ver=1;lg('✅ '+L('تم التحقق من عدم وجود جهد (بعد اختبار الكاشف قبل وبعد).','Verified dead (detector proved before and after).'))}}
+ else if(k==='es'){if(!s.es&&(s.ds1||s.ds2))block(L('تداخل: سكينة الأرضي لا تُغلق والسكاكين مغلقة.','Interlock: the earth switch can’t close while disconnectors are closed.'));else if(!s.es&&!s.ver)block(L('تحقق من عدم وجود الجهد قبل التأريض.','Verify the circuit is dead before earthing.'));else if(s.es&&s.lock)block(L('أزل قفل العزل أولاً.','Remove the LOTO lock first.'));else{s.es^=1;lg((s.es?'⏚ ':'⭘ ')+L(s.es?'أُغلقت سكينة الأرضي':'فُتحت سكينة الأرضي',s.es?'Earth switch closed':'Earth switch opened'))}}
+ else if(k==='lock'){if(!s.lock&&!(s.es&&!s.ds1&&!s.ds2&&!s.cb))block(L('القفل يوضع بعد العزل والتأريض.','The lock goes on after isolating and earthing.'));else{s.lock^=1;lg('🔒 '+L(s.lock?'وُضع قفل وبطاقة العزل':'أُزيل قفل العزل بعد انتهاء العمل',s.lock?'LOTO lock and tag applied':'LOTO removed after work'))}}
+ const doneIso=!s.cb&&!s.ds1&&!s.ds2&&s.es&&s.lock,doneRes=s.cb&&s.ds1&&s.ds2&&!s.es&&!s.lock;
+ if(!s.done&&((s.task==='iso'&&doneIso)||(s.task==='res'&&doneRes))){s.done=1;const pts=Math.max(2,10-s.err*2);addXP(pts,L('التبديل الآمن','Safe switching'));lg('🏆 '+L(`أنجزت المهمة بـ ${s.err} خطأ.`,`Task complete with ${s.err} mistake(s).`))}
+ sldView()}
+function sldView(){if(!SL)SL=SLD0();const s=SL,live=sldLive(),en=L(0,1);
+ const C=on=>on?'#e44':'#3b9b5b';
+ const sw=(k,x,y,on,lbl)=>`<g data-p="sld" data-k="${k}" style="cursor:pointer"><rect x="${x-34}" y="${y-22}" width="68" height="44" fill="transparent"/><circle cx="${x}" cy="${y+16}" r="3" fill="#333"/><line x1="${x}" y1="${y+16}" x2="${on?x:x+18}" y2="${y-16}" stroke="${C(on)}" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="${y-16}" r="3" fill="#333"/><text x="${x+40}" y="${y+5}" font-size="13">${lbl}</text></g>`;
+ const busCol='#e44',lineCol=live?'#e44':'#8a94a6';
+ const svg=`<svg viewBox="0 0 390 470" style="width:100%;max-width:400px" direction="ltr">
+ <rect x="20" y="20" width="300" height="10" rx="3" fill="${busCol}"/><text x="170" y="15" font-size="13" text-anchor="middle">${L('قضبان 11 ك.ف (مُغذّاة)','11 kV busbar (live)')}</text>
+ <line x1="120" y1="30" x2="120" y2="64" stroke="${busCol}" stroke-width="3"/>
+ ${sw('ds1',120,86,s.ds1,'DS1 '+L('سكينة القضبان','bus isolator'))}
+ <line x1="120" y1="108" x2="120" y2="140" stroke="${s.ds1?busCol:'#8a94a6'}" stroke-width="3"/>
+ <g data-p="sld" data-k="cb" style="cursor:pointer"><rect x="98" y="140" width="44" height="44" rx="6" fill="${s.cb?'#e44':'#3b9b5b'}"/><text x="120" y="168" font-size="15" fill="#fff" text-anchor="middle">${s.cb?'I':'O'}</text><text x="152" y="160" font-size="13">CB ${L('القاطع','breaker')}</text><text x="152" y="176" font-size="11.5" fill="#667">${s.cb?L('مغلق','closed'):L('مفتوح','open')}</text></g>
+ <line x1="120" y1="184" x2="120" y2="216" stroke="${s.cb&&s.ds1?busCol:'#8a94a6'}" stroke-width="3"/>
+ ${sw('ds2',120,238,s.ds2,'DS2 '+L('سكينة الخط','line isolator'))}
+ <line x1="120" y1="260" x2="120" y2="380" stroke="${lineCol}" stroke-width="3"/>
+ <line x1="120" y1="300" x2="200" y2="300" stroke="${lineCol}" stroke-width="2"/>
+ <g data-p="sld" data-k="es" style="cursor:pointer"><rect x="176" y="296" width="70" height="70" fill="transparent"/><circle cx="200" cy="300" r="3"/><line x1="200" y1="300" x2="${s.es?200:218}" y2="334" stroke="${s.es?'#5b74f0':'#8a94a6'}" stroke-width="4"/><line x1="200" y1="338" x2="200" y2="346" stroke="#333" stroke-width="2"/><line x1="188" y1="346" x2="212" y2="346" stroke="#333" stroke-width="3"/><line x1="192" y1="352" x2="208" y2="352" stroke="#333" stroke-width="2"/><line x1="196" y1="358" x2="204" y2="358" stroke="#333" stroke-width="2"/><text x="220" y="328" font-size="13">ES ${L('أرضي','earth')}</text></g>
+ <circle cx="120" cy="396" r="16" fill="none" stroke="${lineCol}" stroke-width="3"/><circle cx="120" cy="420" r="16" fill="none" stroke="${lineCol}" stroke-width="3"/><text x="146" y="414" font-size="13">${L('محول 11/0.4 ك.ف — العمل هنا','11/0.4 kV transformer — work here')}</text>
+ ${s.lock?'<text x="60" y="166" font-size="26">🔒</text>':''}
+ <text x="20" y="460" font-size="12.5" fill="${live?'#c33':'#3b9b5b'}">${live?L('● المغذي مُغذّى','● Feeder live'):L('● المغذي معزول','● Feeder isolated')}${s.es?L(' ومؤرّض',' and earthed'):''}</text></svg>`;
+ const task=s.task==='iso'?L('المهمة: اعزل المغذي وأرّضه وأقفله لصيانة المحول.','Task: isolate, earth and lock the feeder to maintain the transformer.'):L('المهمة: انتهت الصيانة — أعد التغذية بالترتيب الصحيح.','Task: maintenance done — restore supply in the right order.');
+ $('#simb').innerHTML=`<div class="card"><p><b>${task}</b></p><p class="lead">${L('اضغط على أي جهاز لتشغيله. التداخلات تمنع الخطوات الخاطئة وتُحسب أخطاء.','Tap a device to operate it. Interlocks block wrong steps and count as mistakes.')}</p>
+ <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:260px">${svg}</div><div style="flex:1;min-width:220px">
+ <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-p="sld" data-k="ver">⚡ ${L('تحقق من عدم الجهد','Verify dead')}</button><button class="btn" data-p="sld" data-k="lock">🔒 ${L('قفل وبطاقة LOTO','LOTO lock & tag')}</button></div>
+ <p style="margin:10px 0 4px">${L('الأخطاء','Mistakes')}: <b>${s.err}</b></p><ol style="font-size:14px;max-height:220px;overflow:auto;padding-inline-start:18px">${s.log.map(m=>`<li>${esc(m)}</li>`).join('')}</ol>
+ ${s.done?`<div class="fb ok"><p>${L('أحسنت!','Well done!')}</p></div>`:''}
+ <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${s.done&&s.task==='iso'?`<button class="btn p" data-p="sldres">${L('المهمة التالية: إعادة التغذية','Next task: restore supply')}</button>`:''}<button class="btn ghost" data-p="sldreset">${L('ابدأ من جديد','Restart')}</button></div>
+ <details style="margin-top:10px"><summary>${L('الترتيب الصحيح','Correct order')}</summary><p style="font-size:14px">${L('العزل: افتح CB ← افتح DS2 ← افتح DS1 ← تحقق من عدم الجهد ← أغلق ES ← قفل وبطاقة.<br>الإعادة: أزل القفل ← افتح ES ← أغلق DS1 ← أغلق DS2 ← أغلق CB.','Isolate: open CB → open DS2 → open DS1 → verify dead → close ES → lock & tag.<br>Restore: remove lock → open ES → close DS1 → close DS2 → close CB.')}</p></details></div></div></div>`}
+
+/* ---------- sag ---------- */
+function sagView(){const v=S.sag||{w:1.6,l:250,uts:120,sf:2,h:16,min:7};
+ $('#simb').innerHTML=`<div class="card"><div class="frm">
+ <label>${L('وزن الموصل (كغ/م)','Conductor weight (kg/m)')}<input data-p="sagi" data-k="w" type="number" step="0.01" value="${v.w}"></label>
+ <label>${L('طول البحر l (م)','Span l (m)')}<input data-p="sagi" data-k="l" type="number" value="${v.l}"></label>
+ <label>${L('قوة الكسر UTS (كيلو نيوتن)','Breaking strength UTS (kN)')}<input data-p="sagi" data-k="uts" type="number" value="${v.uts}"></label>
+ <label>${L('معامل الأمان','Safety factor')}<input data-p="sagi" data-k="sf" type="number" step="0.1" value="${v.sf}"></label>
+ <label>${L('ارتفاع نقطة التثبيت (م)','Attachment height (m)')}<input data-p="sagi" data-k="h" type="number" step="0.1" value="${v.h}"></label>
+ <label>${L('أقل خلوص أرضي مطلوب (م)','Minimum ground clearance (m)')}<input data-p="sagi" data-k="min" type="number" step="0.1" value="${v.min}"></label></div><div id="sago"></div></div>`;sagCalc()}
+function sagCalc(){const v=S.sag||{w:1.6,l:250,uts:120,sf:2,h:16,min:7};const w=v.w*9.81,T=v.uts*1000/v.sf,S1=w*v.l*v.l/(8*T),cl=v.h-S1,ok=cl>=v.min;
+ const dip=Math.min(110,S1/Math.max(v.h,1)*150);
+ $('#sago').innerHTML=`<svg viewBox="0 0 480 190" direction="ltr" style="width:100%;max-width:520px"><rect x="40" y="20" width="10" height="160" fill="#7d8796"/><rect x="430" y="20" width="10" height="160" fill="#7d8796"/><line x1="0" y1="180" x2="480" y2="180" stroke="#7a5" stroke-width="4"/><line x1="0" y1="${180-v.min/Math.max(v.h,1)*150}" x2="480" y2="${180-v.min/Math.max(v.h,1)*150}" stroke="#e44" stroke-dasharray="6 4"/><path d="M50 30 Q240 ${30+dip*2} 430 30" fill="none" stroke="#c87533" stroke-width="3"/></svg>
+ <table class="t"><tr><th>${L('الشد المسموح T','Working tension T')}</th><td>${fx(T/1000,1)} kN</td></tr><tr><th>${L('الترخيم S = w·l²/8T','Sag S = w·l²/8T')}</th><td><b>${fx(S1,2)} m</b></td></tr><tr><th>${L('الخلوص الأرضي','Ground clearance')}</th><td><b style="color:${ok?'#2a8a4a':'#c33'}">${fx(cl,2)} m ${ok?'✓':'✗'}</b></td></tr></table>
+ <p class="lead">${ok?L('التصميم يحقق الخلوص المطلوب.','The design meets the required clearance.'):L('الخلوص غير كافٍ: قصّر البحر أو ارفع البرج أو زد الشد ضمن حد الأمان.','Clearance too small: shorten the span, raise the support, or increase tension within the safety limit.')} ${L('ملاحظة: الترخيم يزيد في الحر ومع الجليد والرياح؛ احسب الحالة الأسوأ.','Note: sag grows with heat, ice and wind; design for the worst case.')}</p>`}
+
+/* ================= المراجعة اليومية (بطاقات ليتنر) ================= */
+const CARDS=[
+['f1','قانون أوم','Ohm’s law','V = I × R'],['f2','القدرة ثلاثية الأوجه','Three-phase power','P = √3 × VL × IL × cosφ'],['f3','الجهد الخطي في توصيل النجمة','Line voltage in star','VL = √3 × Vph ، IL = Iph'],['f4','التيار الخطي في الدلتا','Line current in delta','IL = √3 × Iph ، VL = Vph'],['f5','مثلث القدرة','Power triangle','S² = P² + Q² ، cosφ = P/S'],['f6','مكثفات تحسين القدرة','PF-correction capacitors','Qc = P (tanφ1 − tanφ2)'],['f7','المفاعلة الحثية','Inductive reactance','XL = 2πfL'],['f8','المفاعلة السعوية','Capacitive reactance','XC = 1 / 2πfC'],['f9','سرعة المجال الدوار','Synchronous speed','Ns = 120 f / P'],['f10','الانزلاق','Slip','s = (Ns − N) / Ns'],['f11','نسبة المحول','Transformer ratio','V1/V2 = N1/N2 = I2/I1'],['f12','تيار القصر عند ثانوي المحول','Transformer fault current','Isc ≈ In / Z%'],['f13','مؤشر الاستقطاب','Polarisation index','PI = R10min / R1min  (≥ 2 جيد / good)'],['f14','قاعدة عزل الكابل','Cable IR rule','≥ 1 MΩ لكل ك.ف / per kV'],['f15','الترخيم','Sag','S = w·l² / 8T'],['f16','تنظيم الجهد','Voltage regulation','(VS − VR) / VR × 100%'],['f17','معامل الحمل','Load factor','متوسط الحمل ÷ أقصى طلب / average ÷ max demand'],['f18','طاقة جهاز الحرق','Thumper energy','E = ½ C V²'],['f19','مقاومة الموصل','Conductor resistance','R = ρ L / A'],['f20','هبوط الجهد 3 فاز','3-phase voltage drop','ΔV = √3 × I × L × (R cosφ + X sinφ)'],['f21','طاقة مستهلكة','Energy','E (kWh) = P (kW) × t (h)'],['f22','زمن فصل RCD 30mA','30 mA RCD trip time','≤ 300 ms عند IΔn ، ≤ 40 ms عند 5×IΔn'],['f23','منحنيات القواطع','MCB curves','B: 3–5 In ، C: 5–10 In ، D: 10–20 In'],['f24','أرقام ANSI','ANSI numbers','50/51 تيار ، 87 تفاضلية ، 27 انخفاض جهد ، 59 ارتفاع ، 21 مسافة']];
+const BOX=[0,1,2,4,7,15,30];
+function rvDeck(){S.rv=S.rv||{};const d=dayN();const Q=allQ();const wq=Object.keys(S.wrong||{}).map(id=>Q.find(q=>q.id===id)).filter(Boolean);
+ const all=CARDS.map(c=>({id:c[0],f:L(c[1],c[2]),b:c[3],kind:'f'})).concat(wq.map(q=>({id:q.id,f:q.q,b:q.a,e:q.e,kind:'q'})));
+ return all.filter(c=>{const r=S.rv[c.id];return !r||r.d<=d}).sort((a,b)=>(a.kind==='q'?-1:1)-(b.kind==='q'?-1:1)).slice(0,20)}
+let RV=null;
+PRO_V.review=function(){if(!RV||RV.day!==dayN())RV={day:dayN(),deck:rvDeck(),i:0,flip:0,ok:0};const c=RV.deck[RV.i];
+ const tot=Object.keys(S.rv||{}).length,mast=Object.values(S.rv||{}).filter(r=>r.b>=4).length;
+ st.innerHTML=`<div class="panel" style="margin-bottom:14px"><h2>${L('المراجعة اليومية','Daily review')}</h2><p class="lead" style="margin:0">${L('بطاقات القوانين وأسئلتك الخاطئة تعود لك على فترات متباعدة (1، 2، 4، 7، 15، 30 يوماً) حتى تثبت في الذاكرة.','Formula cards and your wrong answers come back at growing intervals (1, 2, 4, 7, 15, 30 days) until they stick.')}</p>
+ <p style="margin:8px 0 0"><span class="tag">${L('اليوم','Today')}: ${RV.deck.length}</span><span class="tag">${L('تمت مراجعتها','Reviewed')}: ${tot}</span><span class="tag y">${L('متقنة','Mastered')}: ${mast}</span></p></div>
+ ${c?`<div class="card" style="text-align:center;padding:26px 16px"><p class="lead">${RV.i+1} / ${RV.deck.length} · ${c.kind==='q'?L('سؤال أخطأت فيه','A question you missed'):L('قانون','Formula')}</p><h3 style="font-size:20px;line-height:1.6">${esc(c.f)}</h3>
+ ${RV.flip?`<div class="f" style="font-size:18px;margin:14px auto;direction:ltr;unicode-bidi:plaintext">${esc(c.b)}</div>${c.e?`<p class="lead">${esc(c.e)}</p>`:''}<div class="row" style="justify-content:center;gap:10px"><button class="btn" style="background:#ffd9d9" data-p="rv" data-k="0">${L('لم أتذكرها','Didn’t know')}</button><button class="btn ok" data-p="rv" data-k="1">${L('تذكرتها ✓','Knew it ✓')}</button></div>`:`<button class="btn p" data-p="rvflip" style="margin-top:14px">${L('اقلب البطاقة','Show answer')}</button>`}</div>`
+ :`<div class="card" style="text-align:center;padding:30px"><h3>🎉 ${L('أنهيت مراجعة اليوم','Today’s review is done')}</h3><p class="lead">${L('عد غداً لبطاقات جديدة. الاستمرار اليومي يرفع سلسلة أيامك.','Come back tomorrow for more. Daily practice builds your streak.')}</p>${RV.deck.length?`<p>${L('تذكرت','You knew')} ${RV.ok} / ${RV.deck.length}</p>`:''}</div>`}`};
+function rvAnswer(k){const c=RV.deck[RV.i];S.rv=S.rv||{};const r=S.rv[c.id]||{b:0};r.b=k?Math.min(6,r.b+1):0;r.d=dayN()+(k?BOX[r.b]:0)+(k?0:1);S.rv[c.id]=r;if(k){RV.ok++;if(c.kind==='q')delete S.wrong[c.id]}save();RV.i++;RV.flip=0;if(RV.i>=RV.deck.length&&RV.deck.length)addXP(RV.ok+5,L('المراجعة اليومية','Daily review'));PRO_V.review()}
+
+/* ================= تقارير الاستلام ================= */
+const REP={
+trafo:{ar:'محول قدرة',en:'Power transformer',f:[
+ ['h',L('مقاومة العزل (5kV DC)','Insulation resistance (5 kV DC)')],['ir','HV–E'],['ir','LV–E'],['ir','HV–LV'],
+ ['h',L('نسبة التحويل (TTR)','Turns ratio (TTR)')],['ratio','A'],['ratio','B'],['ratio','C'],
+ ['h',L('مقاومة الملفات (mΩ)','Winding resistance (mΩ)')],['wr','HV'],['wr','LV'],
+ ['h',L('جهد انهيار الزيت BDV (ك.ف)','Oil breakdown voltage BDV (kV)')],['bdv','']]},
+cable:{ar:'كابل جهد متوسط',en:'MV cable',f:[['h',L('مقاومة العزل قبل/بعد الجهد العالي (5kV DC، 1 دقيقة)','IR before/after HV test (5 kV DC, 1 min)')],['irba','L1'],['irba','L2'],['irba','L3'],['h',L('اختبار VLF','VLF withstand')],['vlf','']]},
+motor:{ar:'محرك',en:'Motor',f:[['h',L('مقاومة العزل','Insulation resistance')],['ir','U,V,W–E'],['h',L('مقاومة الملفات (Ω)','Winding resistance (Ω)')],['wr3','']]}};
+const rdef=()=>({type:'trafo',hd:{proj:'',eq:'',sn:'',kv:'11',ratio:'11000/415',date:today(),by:S.name||'',temp:'30'},v:{}});
+function repLoad(){try{return JSON.parse(localStorage.getItem('ew3_rep')||'null')||rdef()}catch(e){return rdef()}}
+function repSave(r){try{localStorage.setItem('ew3_rep',JSON.stringify(r))}catch(e){}}
+const n_=x=>parseFloat(x);
+function repEval(r){const v=r.v,kv=n_(r.hd.kv)||11,res={};const minIR=r.type==='motor'?(kv>1?100:5):r.type==='cable'?Math.max(1,kv):Math.max(100,kv*10);
+ const pass=(k,ok,txt)=>res[k]={ok,txt};
+ for(const key in v){}
+ const keys=REP[r.type].f.filter(x=>x[0]!=='h');
+ keys.forEach(([t,lab])=>{const k=t+lab;const a=n_(v[k+'_1']),b=n_(v[k+'_2']),c=n_(v[k+'_3']);
+  if(t==='ir'){if(Number.isFinite(a)&&Number.isFinite(b)){const pi=b/a;pass(k,a>=minIR&&pi>=2,`PI = ${fx(pi)} · ${L('الحد','min')} ${minIR} MΩ`)}}
+  else if(t==='irba'){if(Number.isFinite(a)&&Number.isFinite(b))pass(k,a>=minIR&&b>=minIR&&b>=0.9*a,`${L('الحد','min')} ${minIR} MΩ${b<0.9*a?L(' · انخفاض بعد الاختبار',' · dropped after test'):''}`)}
+  else if(t==='ratio'){const nom=(r.hd.ratio||'').split('/').map(Number);const N=nom[0]/nom[1];if(Number.isFinite(a)&&N){const e=(a-N)/N*100;pass(k,Math.abs(e)<=0.5,`${L('الخطأ','error')} ${fx(e,2)}% (≤ 0.5%)`)}}
+  else if(t==='wr'||t==='wr3'){const xs=[a,b,c].filter(Number.isFinite);if(xs.length===3){const m=xs.reduce((s,x)=>s+x)/3,d=(Math.max(...xs)-Math.min(...xs))/m*100;pass(k,d<=(t==='wr3'?3:2),`${L('عدم التوازن','imbalance')} ${fx(d,1)}%`)}}
+  else if(t==='bdv'){const xs=[1,2,3,4,5,6].map(i=>n_(v[k+'_'+i])).filter(Number.isFinite);if(xs.length>=3){const m=xs.reduce((s,x)=>s+x)/xs.length;pass(k,m>=50,`${L('المتوسط','average')} ${fx(m,1)} kV (≥ 50)`)}}
+  else if(t==='vlf'){if(Number.isFinite(a)){const need=3*kv/Math.sqrt(3);pass(k,a>=need*0.98&&(n_(v[k+'_2'])||0)>=15&&v[k+'_3']==='1',`${L('المطلوب','required')} ≈ ${fx(need,1)} kV · ≥15 min`)}}});
+ return {res,minIR}}
+PRO_V.reports=function(){const r=repLoad(),R=REP[r.type],{res}=repEval(r);const lab=(a,e)=>L(a,e);
+ const inp=(k,ph,w)=>`<input data-p="repv" data-k="${k}" value="${esc(r.v[k]||'')}" placeholder="${ph}" inputmode="decimal" style="width:${w||90}px">`;
+ const rows=R.f.map(([t,l])=>{if(t==='h')return`<tr><th colspan="3" style="background:#eef4ff">${l}</th></tr>`;const k=t+l,x=res[k];
+  let cells='';if(t==='ir')cells=`${l} · 1 ${lab('د','min')} ${inp(k+'_1','MΩ')} 10 ${lab('د','min')} ${inp(k+'_2','MΩ')}`;
+  else if(t==='irba')cells=`${l} · ${lab('قبل','before')} ${inp(k+'_1','MΩ')} ${lab('بعد','after')} ${inp(k+'_2','MΩ')}`;
+  else if(t==='ratio')cells=`${lab('الفاز','Phase')} ${l} · ${lab('النسبة المقاسة','measured ratio')} ${inp(k+'_1','26.5',100)}`;
+  else if(t==='wr'||t==='wr3')cells=`${l} ${inp(k+'_1','1')} ${inp(k+'_2','2')} ${inp(k+'_3','3')}`;
+  else if(t==='bdv')cells=[1,2,3,4,5,6].map(i=>inp(k+'_'+i,'#'+i,64)).join(' ');
+  else if(t==='vlf')cells=`${lab('الجهد','voltage')} ${inp(k+'_1','kV',70)} ${lab('المدة','time')} ${inp(k+'_2','min',70)} <label><input type="checkbox" data-p="repv" data-k="${k}_3" ${r.v[k+'_3']==='1'?'checked':''}> ${lab('بدون انهيار','no breakdown')}</label>`;
+  return`<tr><td>${cells}</td><td style="font-size:13px">${x?esc(x.txt):''}</td><td style="text-align:center;font-size:18px">${x?(x.ok?'✅':'❌'):'—'}</td></tr>`}).join('');
+ const all=Object.values(res),verdict=all.length?all.every(x=>x.ok):null;
+ const hd=(k,a,e,t)=>`<label>${L(a,e)}<input data-p="reph" data-k="${k}" value="${esc(r.hd[k]||'')}" ${t?'type="'+t+'"':''}></label>`;
+ st.innerHTML=`<div class="panel noprint" style="margin-bottom:14px"><h2>${L('تقارير اختبار الاستلام','Commissioning test reports')}</h2><p class="lead" style="margin:0">${L('عبّئ القراءات، ويحكم التطبيق على كل بند تلقائياً حسب المعايير الشائعة، ثم اطبع التقرير أو احفظه PDF. القيم المرجعية النهائية هي توصيات الصانع.','Enter readings and the app judges each item against common criteria, then print or save as PDF. Final acceptance follows the manufacturer’s values.')}</p>
+ <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${Object.keys(REP).map(k=>`<button class="chip" data-p="rept" data-k="${k}" aria-pressed="${r.type===k}">${L(REP[k].ar,REP[k].en)}</button>`).join('')}</div></div>
+ <div class="card noprint"><div class="frm">${hd('proj','المشروع','Project')}${hd('eq','الجهاز / الموقع','Equipment / location')}${hd('sn','الرقم التسلسلي','Serial no.')}${hd('kv','الجهد المقنن (ك.ف)','Rated voltage (kV)')}${r.type==='trafo'?hd('ratio','نسبة اللوحة (V1/V2)','Nameplate ratio (V1/V2)'):''}${hd('date','التاريخ','Date','date')}${hd('by','المختبِر','Tested by')}${hd('temp','الحرارة (°C)','Temperature (°C)')}</div></div>
+ <div id="prt" class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">⚡ ${L('تقرير اختبار استلام','Commissioning test report')} — ${L(R.ar,R.en)}</h2><span class="tag">${esc(r.hd.date)}</span></div>
+ <table class="t" style="margin-top:10px"><tr><th>${L('المشروع','Project')}</th><td>${esc(r.hd.proj)}</td><th>${L('الجهاز','Equipment')}</th><td>${esc(r.hd.eq)}</td></tr><tr><th>${L('الرقم التسلسلي','Serial')}</th><td>${esc(r.hd.sn)}</td><th>${L('الجهد','Voltage')}</th><td>${esc(r.hd.kv)} kV ${r.type==='trafo'?'· '+esc(r.hd.ratio):''}</td></tr><tr><th>${L('المختبِر','Tested by')}</th><td>${esc(r.hd.by)}</td><th>${L('الحرارة','Temp.')}</th><td>${esc(r.hd.temp)} °C</td></tr></table>
+ <table class="t rep"><tr><th>${L('القراءات','Readings')}</th><th>${L('التقييم','Evaluation')}</th><th>${L('النتيجة','Result')}</th></tr>${rows}</table>
+ <div class="fb ${verdict===null?'':verdict?'ok':'no'}" style="margin-top:10px"><h3>${verdict===null?L('أدخل القراءات لعرض الحكم','Enter readings to see the verdict'):verdict?L('النتيجة العامة: مقبول ✅','Overall: ACCEPTED ✅'):L('النتيجة العامة: غير مقبول ❌ — راجع البنود','Overall: NOT ACCEPTED ❌ — review the items')}</h3></div>
+ <div class="row" style="justify-content:space-between;margin-top:26px;gap:20px"><div>${L('توقيع المختبِر','Tester signature')}: ____________</div><div>${L('توقيع الاستشاري','Consultant signature')}: ____________</div></div></div>
+ <div class="row noprint" style="gap:8px;margin-top:12px"><button class="btn p" data-p="print">🖨️ ${L('طباعة / حفظ PDF','Print / save PDF')}</button><button class="btn ghost" data-p="repclr">${L('تقرير جديد','New report')}</button></div>`};
+
+/* ================= الشهادات والاختبار النهائي ================= */
+const unitTitle=i=>LG()==='en'?(PATH_EN[i]||[])[0]:PATH[i].t;
+function certHTML(title,sub,code,date){return`<div id="prt" class="cert"><div class="cert-in"><div style="font-size:40px">⚡</div><div class="cert-k">${L('شهادة إتمام','Certificate of completion')}</div><p>${L('تشهد «ورشة الكهربائي» بأن','Electrician’s Workshop certifies that')}</p><div class="cert-n">${esc(S.name)}</div><p>${L('أتمّ بنجاح','has successfully completed')}</p><div class="cert-t">${esc(title)}</div>${sub?`<p>${sub}</p>`:''}<div class="cert-f"><span>${L('التاريخ','Date')}: ${date}</span><span>${L('رمز التحقق','Code')}: ${code}</span></div></div></div><div class="row noprint" style="gap:8px;justify-content:center;margin-top:12px"><button class="btn p" data-p="print">🖨️ ${L('طباعة / حفظ PDF','Print / save PDF')}</button><button class="btn ghost" data-p="certback">${L('رجوع','Back')}</button></div>`}
+const ccode=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return'EW-'+h.toString(36).toUpperCase().slice(0,6)};
+let CV=null;
+PRO_V.cert=function(){S.certs=S.certs||{};let ch=false;PATH.forEach((u,i)=>{if(u.s.every(stepDone)&&!S.certs['u'+i]){S.certs['u'+i]=today();ch=true}});if(ch)save();
+ if(CV){if(CV==='final'){const f=S.certs.final;st.innerHTML=certHTML(L('الاختبار النهائي الشامل','The comprehensive final exam'),L(`بنسبة ${f.pct}%`,`with a score of ${f.pct}%`),ccode(S.name+'final'+f.d),f.d)}else{const i=+CV.slice(1);st.innerHTML=certHTML(L('وحدة: ','Unit: ')+unitTitle(i),'',ccode(S.name+CV+S.certs[CV]),S.certs[CV])}return}
+ const f=S.certs.final;
+ st.innerHTML=`<div class="panel" style="margin-bottom:14px"><h2>${L('الشهادات','Certificates')}</h2><p class="lead" style="margin:0">${L('أكمل كل خطوات الوحدة في المسار لتحصل على شهادتها، ثم اجتز الاختبار النهائي للحصول على الشهادة الشاملة.','Finish every step of a path unit to earn its certificate, then pass the final exam for the full certificate.')}</p></div>
+ <div class="card" style="margin-bottom:14px;border-color:var(--yel)"><h3>🏆 ${L('الاختبار النهائي الشامل','Comprehensive final exam')}</h3><p class="lead">${L('40 سؤالاً من كل المواضيع، 40 دقيقة للاختبار كاملاً، والنجاح من 75%.','40 questions from all topics, 40 minutes in total, pass mark 75%.')}</p>${f?`<p>✅ ${L('ناجح بنسبة','Passed with')} <b>${f.pct}%</b> · ${f.d}</p><div class="row" style="gap:8px"><button class="btn ok" data-p="certv" data-k="final">${L('عرض الشهادة','View certificate')}</button><button class="btn" data-p="final">${L('أعد الاختبار','Retake')}</button></div>`:`<button class="btn p" data-p="final">${L('ابدأ الاختبار النهائي','Start the final exam')}</button>${S.finalBest?`<p class="lead">${L('أفضل محاولة','Best attempt')}: ${S.finalBest}%</p>`:''}`}</div>
+ <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px">${PATH.map((u,i)=>{const d=u.s.filter(stepDone).length,got=S.certs['u'+i];return`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(unitTitle(i))}</b><span>${got?'🎓':'🔒'}</span></div><div class="ubar" style="margin:8px 0"><i style="width:${d/u.s.length*100}%"></i></div><p class="lead" style="margin:0 0 8px">${d}/${u.s.length} ${L('خطوات','steps')}</p>${got?`<button class="btn ok" data-p="certv" data-k="u${i}">${L('عرض الشهادة','View certificate')}</button>`:`<button class="btn" data-v2="path">${L('أكمل في المسار','Continue in path')}</button>`}</div>`}).join('')}</div>`};
+let FT=null;
+function startFinal(){const Q=allQ(),by={};Q.forEach(q=>(by[q.t]=by[q.t]||[]).push(q));const tp=Object.keys(by);let pick=[];
+ tp.forEach(t=>pick.push(...shuf(by[t]).slice(0,Math.ceil(40/tp.length))));pick=shuf(pick).slice(0,40);
+ startQuiz({qs:pick,final:true,timer:false});const end=Date.now()+40*60e3;clearInterval(FT);
+ let b=$('#ftm');if(!b){b=document.createElement('div');b.id='ftm';b.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:70;background:#1d2433;color:#ffd88a;border-radius:99px;padding:4px 14px;font-weight:700;font-variant-numeric:tabular-nums';document.body.appendChild(b)}
+ FT=setInterval(()=>{if(!R||!R.o.final){clearInterval(FT);b.remove();return}const s=Math.max(0,Math.round((end-Date.now())/1000));b.textContent='⏱ '+String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(!s){clearInterval(FT);b.remove();finishQuiz()}},500)}
+function PRO_final(ok,total){const pct=Math.round(ok/total*100);S.finalBest=Math.max(S.finalBest||0,pct);S.certs=S.certs||{};
+ if(pct>=75){S.certs.final={pct,d:today()};save();setTimeout(()=>gtoast(L('🏆 مبروك! نجحت في الاختبار النهائي وحصلت على الشهادة','🏆 Congratulations! You passed the final exam and earned the certificate'),1),700)}else{save();setTimeout(()=>gtoast(L(`نتيجتك ${pct}% — تحتاج 75% للشهادة`,`You scored ${pct}% — 75% needed for the certificate`),1),700)}
+ const b=$('#ftm');if(b)b.remove();clearInterval(FT);return pct}
+
+/* ================= الأحداث ================= */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p],[data-v2]');if(!b)return;if(b.dataset.v2)return go(b.dataset.v2);const p=b.dataset.p,k=b.dataset.k;
+ if(p==='simtab'){S.simTab=k;save();return PRO_V.sim()}
+ if(p==='megv'){MG.v=+b.dataset.v;MG.vok=MG.v===MG.e.v;MG.phase='ready';return megView()}
+ if(p==='megrun'){MG.phase='run';const t0=Date.now();const iv=setInterval(()=>{const f=Math.min(1,(Date.now()-t0)/2600);MG.read=MG.R1*0.3+(MG.R10-MG.R1*0.3)*f;if(f>=1){clearInterval(iv);MG.phase='judge'}if(S.view==='sim')megView();else clearInterval(iv)},120);return megView()}
+ if(p==='megj')return megJudge(b.dataset.j);
+ if(p==='megnew'){megNew();return megView()}
+ if(p==='sld')return sldAct(k);
+ if(p==='sldres'){SL.task='res';SL.done=0;SL.err=0;SL.log=[];return sldView()}
+ if(p==='sldreset'){SL=SLD0();return sldView()}
+ if(p==='rvflip'){RV.flip=1;return PRO_V.review()}
+ if(p==='rv')return rvAnswer(+k);
+ if(p==='rept'){const r=repLoad();r.type=k;r.v={};repSave(r);return PRO_V.reports()}
+ if(p==='repclr'){repSave(rdef());return PRO_V.reports()}
+ if(p==='print')return window.print();
+ if(p==='certv'){CV=k;return PRO_V.cert()}
+ if(p==='certback'){CV=null;return PRO_V.cert()}
+ if(p==='final')return startFinal()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.p)return;const p=t.dataset.p,k=t.dataset.k;
+ if(p==='repv'||p==='reph'){const r=repLoad();if(p==='repv')r.v[k]=t.type==='checkbox'?(t.checked?'1':''):t.value;else r.hd[k]=t.value;repSave(r);const y=scrollY;PRO_V.reports();scrollTo(0,y)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.p==='sagi'){S.sag=Object.assign({w:1.6,l:250,uts:120,sf:2,h:16,min:7},S.sag||{},{[t.dataset.k]:parseFloat(t.value)||0});save();sagCalc()}});
+VIEWS.push(...Object.keys(PRO_V));window.__P=()=>({SL,R,S,finishQuiz});TABS.push(...PRO_TABS.map(([k,n])=>[k,n[0]]));
+/*@T*/
 
 /* ---------- boot ---------- */
 if(window.EW_LANG==='en'){$$('#lbar button[data-m],#lbar button[data-l]').forEach(b=>{if(/[\u0600-\u06FF]/.test(b.textContent))b.textContent=T(b.textContent.trim())});document.documentElement.dir='ltr'}

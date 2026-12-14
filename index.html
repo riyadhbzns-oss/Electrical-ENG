@@ -68,6 +68,10 @@ body.lab header{padding-top:8px}
    <button role="tab" data-v="laws">القوانين</button>
    <button role="tab" data-v="calc">الحاسبات</button>
    <button role="tab" data-v="field">خبرات ميدانية</button>
+   <button role="tab" data-v="sim">المحاكيات</button>
+   <button role="tab" data-v="review">المراجعة اليومية</button>
+   <button role="tab" data-v="reports">تقارير الاستلام</button>
+   <button role="tab" data-v="cert">الشهادات</button>
    <button role="tab" data-v="mine">نتائجي</button>
    <button role="tab" data-v="admin" hidden>لوحة المسؤول</button>
   </nav>
@@ -119,7 +123,11 @@ main{padding:18px 0 50px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .empty{text-align:center;padding:40px 10px;color:var(--mut)}
 .note{font-size:13px;color:var(--mut)}
-.lb table.t{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px;display:block;overflow-x:auto}.lb table.t th,.lb table.t td{border:1px solid #e3e8f0;padding:6px 8px;text-align:start;vertical-align:top}.lb table.t th{background:#eef4ff}.lb h4{margin:14px 0 6px}.warn{background:#fff4dc;border-radius:14px;padding:12px 14px;font-size:14px;margin:10px 0}
+.lb table.t{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px;display:block;overflow-x:auto}.lb table.t th,.lb table.t td{border:1px solid #e3e8f0;padding:6px 8px;text-align:start;vertical-align:top}.lb table.t th{background:#eef4ff}.lb h4{margin:14px 0 6px}.fig{margin:6px 0 14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}.fig svg{width:100%;height:auto;display:block}.fig figcaption{font-size:13px;color:#667;text-align:center;margin-top:4px}
+.cert{max-width:760px;margin:0 auto;background:linear-gradient(135deg,#fffaf0,#eef3ff);border:3px solid #c9a646;border-radius:18px;padding:12px}.cert-in{border:2px dashed #c9a646;border-radius:12px;padding:30px 20px;text-align:center}.cert-k{font-size:28px;font-weight:800;color:#8a6d1f;margin:6px 0 14px}.cert-n{font-size:30px;font-weight:800;color:var(--blue);margin:6px 0}.cert-t{font-size:22px;font-weight:700;margin:6px 0 14px}.cert-f{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:24px;font-size:14px;color:#556}
+table.rep input{border:1px solid var(--line);border-radius:8px;padding:4px 6px;margin:2px}
+@media print{body *{visibility:hidden}#prt,#prt *{visibility:visible}#prt{position:absolute;inset:0 0 auto 0;width:100%;border:none;box-shadow:none}#prt input{border:none}.noprint{display:none!important}header,nav{display:none}}
+.warn{background:#fff4dc;border-radius:14px;padding:12px 14px;font-size:14px;margin:10px 0}
 /* path */
 .unit{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
 .unit .uh{display:flex;gap:12px;align-items:center}
@@ -278,12 +286,12 @@ body.lab #lab{display:flex}body.lab #main{display:none}
  <div id="tool"><div id="cats"></div><div id="items"></div></div>
 </section>
 
-<script src="dict_en.js?v=6"></script>
-<script src="engine.js?v=6"></script>
-<script src="qpower.js?v=6"></script><script src="questions.js?v=6"></script>
-<script src="content.js?v=6"></script>
-<script src="i18n.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="dict_en.js?v=7"></script>
+<script src="engine.js?v=7"></script>
+<script src="qpower.js?v=7"></script><script src="questions.js?v=7"></script>
+<script src="content.js?v=7"></script>
+<script src="i18n.js?v=7"></script>
+<script src="app.js?v=7"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>

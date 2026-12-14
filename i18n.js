@@ -1,6 +1,6 @@
 /* اللغات: واجهة مختصرة + دروس إنجليزية + القوانين */
 const I18N={
-ar:{nav:{home:'الرئيسية',path:'المسار',lab:'المختبر',faults:'الأعطال والتحديات',test:'الاختبار',lessons:'الدروس',laws:'القوانين',calc:'الحاسبات',field:'خبرات ميدانية',mine:'نتائجي',admin:'المسؤول'},
+ar:{nav:{home:'الرئيسية',path:'المسار',lab:'المختبر',faults:'الأعطال والتحديات',test:'الاختبار',lessons:'الدروس',laws:'القوانين',calc:'الحاسبات',field:'خبرات ميدانية',mine:'نتائجي',sim:'المحاكيات',review:'المراجعة اليومية',reports:'تقارير الاستلام',cert:'الشهادات',admin:'المسؤول'},
  lang:'اللغة',start:'ابدأ من هنا',cont:'تابع التعلّم',openLab:'افتح المختبر',level:'المستوى',streak:'سلسلة الأيام',path:'المسار',next:'خطوتك التالية',what:'ماذا تريد أن تتعلم اليوم؟',daily:'سؤال اليوم',ach:'إنجازاتك',
  tiles:{path:['المسار التعليمي','وحدات من الأساسيات إلى المولدات'],lab:['مختبر التوصيل','أجهزة بمحاكاة حية'],faults:['اكتشف العطل','تحديات بأعطال مخفية'],build:['ابنِ الدائرة','وصّل بنفسك ويصحح لك التطبيق'],test:['الاختبار','أسئلة في كل المواضيع'],lessons:['الدروس','دروس مركّزة'],laws:['القوانين','أشكال سهلة الحفظ'],calc:['الحاسبات','تيار، كابلات، محركات، مولدات']},
  k:['اختبار','عطل مكتشف','دائرة بنيتها','درس مكتمل'],
@@ -8,7 +8,7 @@ ar:{nav:{home:'الرئيسية',path:'المسار',lab:'المختبر',faults
  pathTitle:'المسار التعليمي',pathLead:'اتبع الوحدات بالترتيب: درس ← تجربة ← بناء ← عطل ← اختبار. كل خطوة تمنحك نقاط خبرة.',
  st:{les:'درس',lab:'تجربة في المختبر',build:'ابنِ الدائرة بنفسك',fault:'اكتشف العطل',quiz:'اختبار قصير'},
  lawsTitle:'القوانين بأشكال سهلة الحفظ',lawsLead:'اضغط على أي حرف في المثلث لترى القانون الخاص به: غطِّ الكمية المطلوبة بإصبعك، والباقي هو الحل.',tip:'حيلة للحفظ',tapTri:'اضغط حرفاً',admin:'دخول المسؤول'},
-en:{nav:{home:'Home',path:'Path',lab:'Lab',faults:'Faults & builds',test:'Quiz',lessons:'Lessons',laws:'Formulas',calc:'Calculators',field:'Field tips',mine:'My results',admin:'Admin'},
+en:{nav:{home:'Home',path:'Path',lab:'Lab',faults:'Faults & builds',test:'Quiz',lessons:'Lessons',laws:'Formulas',calc:'Calculators',field:'Field tips',mine:'My results',sim:'Simulators',review:'Daily review',reports:'Test reports',cert:'Certificates',admin:'Admin'},
  lang:'Language',start:'Start here',cont:'Continue learning',openLab:'Open the lab',level:'Level',streak:'Day streak',path:'Path',next:'Your next step',what:'What do you want to learn today?',daily:'Question of the day',ach:'Your progress',
  tiles:{path:['Learning path','Units from basics to generators'],lab:['Wiring lab','Live-simulated devices'],faults:['Find the fault','Challenges with hidden faults'],build:['Build the circuit','Wire it yourself, the app checks it'],test:['Quiz','Questions on every topic (Arabic)'],lessons:['Lessons','Focused lessons'],laws:['Formulas','Easy-to-memorise shapes'],calc:['Calculators','Current, cables, motors, generators']},
  k:['quizzes','faults found','circuits built','lessons done'],
