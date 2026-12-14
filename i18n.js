@@ -17,9 +17,73 @@ en:{nav:{home:'Home',path:'Path',lab:'Lab',faults:'Faults & builds',test:'Quiz',
  st:{les:'Lesson',lab:'Lab experiment',build:'Build it yourself',fault:'Find the fault',quiz:'Short quiz'},
  lawsTitle:'Formulas as easy shapes',lawsLead:'Tap any letter in a triangle to see its formula: cover the quantity you want, and what is left is the answer.',tip:'Memory tip',tapTri:'Tap a letter',admin:'Admin login'}};
 const LEVELS_EN=['Beginner','Trainee','Technician','Senior technician','Engineer','Senior engineer','Expert'];
-const TOPICS_EN={basics:'Electrical basics',ac:'AC & three-phase',power:'Power & power factor',measure:'Measurement',install:'Installation & cables',protect:'Protection & breakers',earth:'Earthing & safety',control:'Control circuits',motors:'Motors & starting',gen:'Generators & transformers',drives:'Drives & electronics',testing:'Testing & maintenance'};
-const PATH_EN=[['Electrical basics','Voltage, current, resistance, power and your first real measurement.'],['Series, parallel & measuring','How to measure safely and read instruments.'],['House wiring','Lighting, switches, cables and their colours.'],['Protection & safety','Breakers, earth leakage and earthing systems.'],['AC & power','Three-phase and power factor correction.'],['Control circuits','Contactors, hold-in contacts and reading diagrams.'],['Motors & starting','Star-delta, reversing, soft starters and VFDs.'],['Pumps & automation','Float switches, selector switches and auto control.'],['Generators & transformers','Manual and automatic transfer, transformers.'],['Testing & commissioning','Megger, earth resistance and handover tests.']];
+const TOPICS_EN={basics:'Electrical basics',ac:'AC & three-phase',power:'Power & power factor',measure:'Measurement',install:'Installation & cables',protect:'Protection & breakers',earth:'Earthing & safety',control:'Control circuits',motors:'Motors & starting',gen:'Generators & transformers',drives:'Drives & electronics',testing:'Testing & maintenance',grid:'Power systems & substations',hvtest:'MV/HV field testing'};
+const PATH_EN=[['Electrical basics','Voltage, current, resistance, power and your first real measurement.'],['Series, parallel & measuring','How to measure safely and read instruments.'],['House wiring','Lighting, switches, cables and their colours.'],['Protection & safety','Breakers, earth leakage and earthing systems.'],['AC & power','Three-phase and power factor correction.'],['Control circuits','Contactors, hold-in contacts and reading diagrams.'],['Motors & starting','Star-delta, reversing, soft starters and VFDs.'],['Pumps & automation','Float switches, selector switches and auto control.'],['Generators & transformers','Manual and automatic transfer, transformers.'],['Testing & commissioning','Megger, earth resistance and handover tests.'],['Power systems & MV','Generation, transmission, distribution, cables and substations.'],['MV field testing','Transformer, cable, motor and breaker tests.']];
 const LESSONS_EN={
+grid:{t:"Power systems: generation, transmission & distribution",b:`<p>Energy passes through four stages: <b>generation</b> (11–25 kV) → step-up transformer → <b>transmission</b> (132–500 kV) → step-down substations → primary <b>distribution</b> 33/11 kV then secondary 400/230 V → the consumer. The system is drawn as a <b>single-line diagram (SLD)</b>: one line instead of three phases, with standard symbols.</p>
+<table class="t"><tr><th>Plant</th><th>Advantage</th><th>Drawback</th></tr>
+<tr><td>Hydro</td><td>No fuel, reliable, fast start</td><td>Costly dam, site-bound</td></tr>
+<tr><td>Steam thermal (Rankine)</td><td>Large output near the fuel</td><td>Pollution, ~35–40% efficiency</td></tr>
+<tr><td>Nuclear</td><td>Huge output from little fuel</td><td>Slow start (base load), waste</td></tr>
+<tr><td>Solar PV</td><td>Clean, no moving parts, produces DC</td><td>Intermittent, needs inverter and space</td></tr>
+<tr><td>Wind</td><td>Clean, cheap to run</td><td>Variable and site-bound</td></tr></table>
+<p><b>Why high voltage?</b> The same power at higher voltage means less current, and losses go with the square of current.</p><div class="f">P = √3 V I cosφ   →   I ↓ when V ↑
+Loss = 3 I² R     (10× the voltage → 1/100 the loss)</div>
+<p><b>HVDC</b>: no reactance, no skin effect and only two conductors, so it is used for very long lines, submarine cables and linking grids of different frequencies, but converter stations are expensive.</p>`},
+tline:{t:"Overhead transmission lines",b:`<p><b>Components:</b> towers or poles, conductors (usually <b>ACSR</b>, aluminium conductor steel reinforced), insulators, overhead earth wire, surge arresters and earthing at every tower.</p>
+<table class="t"><tr><th>Class</th><th>Length (approx.)</th><th>Model</th></tr><tr><td>Short</td><td>up to ~50–80 km</td><td>R and X only (C neglected)</td></tr><tr><td>Medium</td><td>up to ~150–200 km</td><td>Nominal T or π</td></tr><tr><td>Long</td><td>beyond</td><td>Distributed constants</td></tr></table>
+<div class="f">Voltage regulation = (VS − VR) / VR × 100%
+Efficiency         = PR / PS × 100%
+Sag            S = w·l² / 8T   (w weight/m, l span, T tension)</div>
+<ul><li><b>Skin effect:</b> AC crowds near the conductor surface, raising effective resistance; it grows with frequency and diameter.</li>
+<li><b>Ferranti effect:</b> at light load the receiving-end voltage rises above the sending end due to charging current; cured with shunt reactors.</li>
+<li><b>Corona:</b> ionised air round the conductor: violet glow, hissing, ozone, power loss and interference. Reduced by larger or bundled conductors and wider spacing.</li>
+<li><b>Sag:</b> grows in heat and shrinks in cold; too much tension can snap the conductor, too much sag cuts ground clearance.</li></ul>
+<p><b>Insulators:</b> pin up to ~33 kV; suspension (disc strings ≈11 kV per disc, replaced individually); strain at dead ends and angles; shackle for LV. The disc nearest the conductor carries the most voltage, and <b>string efficiency</b> = string voltage ÷ (discs × voltage on the nearest disc).</p>
+<p><b>Towers:</b> suspension (straight runs), tension/dead-end, angle, crossing (roads and rivers), and transposition towers to balance line parameters.</p>`},
+dist:{t:"Distribution networks & load factors",b:`<p>A <b>feeder</b> carries power with no tappings and is sized on current capacity. A <b>distributor</b> has tappings and is sized on <b>voltage drop</b>. The <b>service main</b> reaches the consumer.</p>
+<ul><li><b>Primary:</b> 33/11 kV, three-phase three-wire.</li><li><b>Secondary:</b> 400/230 V, three-phase four-wire (star) — the transformer is usually Dyn11.</li></ul>
+<table class="t"><tr><th>System</th><th>Advantage</th><th>Drawback</th></tr><tr><td>Radial</td><td>Simple and cheap</td><td>A feeder fault cuts everyone</td></tr><tr><td>Ring</td><td>Fed from both ends, steadier voltage</td><td>More complex protection</td></tr><tr><td>Interconnected</td><td>Highest reliability</td><td>Most expensive</td></tr></table>
+<div class="f">Load factor      = average load / maximum demand        (≤ 1)
+Diversity factor = sum of max demands / system max demand (≥ 1)
+Demand factor    = maximum demand / connected load        (≤ 1)</div>
+<p><b>Power-factor correction:</b> static capacitors (cheapest) or a synchronous condenser (an over-excited synchronous motor on no load, giving smooth control for large stations).</p>`},
+ugcable:{t:"MV cables: construction, selection & faults",b:`<p><b>Layers of an XLPE cable</b> from the inside: conductor (Cu/Al) → inner semi-conductive screen → XLPE insulation → outer semi-con → copper screen → filler/bedding → armour (SWA/STA) → PVC/PE sheath.</p>
+<ul><li><b>Electrical protection:</b> insulation, the two semi-con layers (even field, no partial discharge), screen, phase colours.</li><li><b>Mechanical:</b> bedding and armour. <b>Chemical:</b> the outer sheath.</li></ul>
+<table class="t"><tr><th>Insulation</th><th>Continuous</th><th>Short circuit</th></tr><tr><td>PVC</td><td>70°C</td><td>160°C</td></tr><tr><td>XLPE</td><td>90°C</td><td>250°C</td></tr></table>
+<p><b>Voltage rating U0/U:</b> e.g. 6.35/11 kV → 6.35 conductor-to-screen and 11 between phases (U = √3·U0). Unearthed systems need a higher insulation class.</p>
+<p><b>Selection:</b> current rating from maker tables × correction factors (soil temperature and resistivity, depth, grouping) → check voltage drop → check short-circuit withstand.</p>
+<p><b>Laying:</b> sand bed below and above, protective tiles and warning tape; about 0.8 m deep for LV and ~1 m for MV; 20–30 cm between parallel cables; bending radius ≈12–15 × diameter as per the maker.</p>
+<p><b>Failure causes:</b> poor joints and terminations (the most common), prolonged overload, mechanical damage or digging, moisture ingress (water treeing), corrosion, and Al–Cu joints without bimetal lugs.</p>
+<p><b>Fault types:</b> short (Z≈0), open (Z=∞), high resistance (kΩ–MΩ). <b>Locating:</b> ① analyse with megger and ohmmeter ② prelocate distance with TDR radar ③ surge generator (thumper, E=½CV²) ④ pinpoint with an acoustic/magnetic receiver over the traced route.</p>`},
+subst:{t:"Substations, circuit breakers & protection",b:`<p><b>Substation parts:</b> busbars, circuit breakers, disconnectors (DS) and earth switches (ES), CTs and VTs, surge arresters, power transformers, protection and control panels, and DC batteries.</p>
+<table class="t"><tr><th>Busbar scheme</th><th>Description</th></tr><tr><td>Single busbar</td><td>Simple; a busbar fault blacks out all</td></tr><tr><td>Double busbar, one breaker</td><td>Feeders can be moved between bars for maintenance</td></tr><tr><td>Breaker-and-a-half</td><td>3 breakers per two feeders — high reliability</td></tr><tr><td>Double breaker</td><td>Most reliable and most expensive</td></tr></table>
+<p><b>Breakers by quenching medium:</b> oil, air blast, <b>SF6</b> (electronegative gas, high dielectric strength; pressure is monitored: alarm then operation block) and <b>vacuum</b> (most common at 11–33 kV). <b>GIS</b> substations are SF6-insulated and compact.</p>
+<p><b>Interlocks:</b> the earth switch can’t close with the breaker in, disconnectors can’t open on load, and a breaker can’t be racked out while closed.</p>
+<p><b>Protection:</b> CT/VT → relay → trip circuit → breaker. Common ANSI numbers:</p>
+<div class="f">50 instantaneous O/C    51 time O/C        50N/51N earth fault
+87 differential         21 distance        27 undervoltage
+59 overvoltage          37 undercurrent    86 lockout</div>
+<p><b>CTs:</b> metering class such as Cl 0.5 (accurate at normal load, saturates on faults to protect meters) and protection class such as <b>5P20</b> (≤5% error up to 20× rated current). Never open a loaded CT secondary — short it first.</p>`},
+trtest:{t:"Transformer testing",b:`<p><b>Oil transformer parts:</b> tank with insulating and cooling oil, conservator, <b>Buchholz relay</b> (detects gas and oil surges from internal faults), pressure relief valve, HV/LV bushings, tap changer, radiators, oil and winding thermometers. Dry (cast-resin) transformers serve smaller ratings and indoor sites.</p>
+<ol><li><b>Oil:</b> breakdown voltage <b>BDV</b> (2.5 mm gap, rising about 2 kV/s, average of 5–6 readings) and <b>DGA</b> dissolved-gas analysis to catch discharge, overheating and arcing early.</li>
+<li><b>Insulation resistance & PI:</b> 5 kV DC megger HV–earth, LV–earth and HV–LV, read at 1 and 10 minutes. <b>PI = R10 ÷ R1</b> (≥2 good, <1 dangerous). Core–frame insulation at low voltage.</li>
+<li><b>Turns ratio (TTR):</b> low voltage on HV, measure LV at every tap; usually within 0.5% of the nameplate.</li>
+<li><b>Vector group:</b> confirm e.g. Dyn11 (secondary leads by 30°) — essential before parallel operation.</li>
+<li><b>Winding resistance:</b> inject DC and measure voltage (Kelvin) per terminal pair and tap; reveals poor joints and contacts.</li>
+<li><b>Tan δ / dissipation factor:</b> insulation and bushing quality.</li>
+<li><b>Short-circuit impedance Z%:</b> short LV and apply low voltage to HV; sets fault level and load sharing.</li>
+<li><b>Alarms and trips:</b> Buchholz, oil and winding temperature, oil level and fan control.</li></ol>
+<div class="f">PI = IR(10 min) / IR(1 min)
+Isc ≈ In / Z%</div>`},
+hvtest:{t:"Cable, motor & breaker testing",b:`<p><b>Cable megger rule:</b> minimum insulation ≈ <b>1 MΩ per kV</b> (an 11 kV cable below 11 MΩ is weak). New cables are usually in the gigaohms. Megger voltage: 500 V for LV, 1 kV up to 1 kV, <b>5 kV</b> for MV.</p>
+<p><b>Cable test order:</b> continuity and phase identification → IR before → high-voltage test → IR after (must not drop) → discharge and earth.</p>
+<table class="t"><tr><th>HV test</th><th>Note</th></tr><tr><td>DC hipot</td><td>Small set, but leaves space charge that harms aged XLPE</td></tr><tr><td>AC</td><td>Like service conditions, but bulky equipment</td></tr><tr><td><b>VLF</b> 0.1 Hz</td><td>Preferred today for XLPE (typically 3×U0 for 15–60 min per IEEE 400.2)</td></tr></table>
+<p><b>Motor:</b> uncouple from the load and turn the bearings by hand → winding resistance (balanced) → insulation per <b>IEEE 43</b>: below 1 kV with 500 V megger ≥5 MΩ, above 1 kV ≥100 MΩ, with PI ≥2 → rotation direction. In delta, remove the links and test each winding.</p>
+<p><b>Breaker:</b> mechanical and electrical operation, <b>contact resistance</b> with a micro-ohmmeter (≥100 A DC), <b>timing</b> and pole synchronism, SF6 pressure and blocking, and interlocks.</p>
+<p><b>CT/VT:</b> polarity (12 V battery and analogue voltmeter), ratio, <b>knee point</b> saturation, and secondary injection to prove current and voltage reach the relays correctly.</p>
+<p class="warn">⚠️ Cables, motors and transformers behave like capacitors: discharge and earth after every insulation or HV test.</p>`},
+
 ohm:{t:"Voltage, current & resistance — Ohm's law",b:`<p>Voltage (V) is the electrical pressure that pushes electrons, current (I) is the charge flowing per second, and resistance (R) is how much a material opposes that flow. Think of a water tank: voltage = water height, current = flow, resistance = a narrow pipe.</p><div class="f">V = I × R        I = V / R        R = V / I</div><p>Example: a 100 W lamp on 230 V has 529 Ω and draws 0.43 A. Put the same resistance on 400 V and 0.76 A flows, the power jumps to 302 W and it burns out.</p>`},
 power:{t:'Power & energy',b:`<p>Power is the rate of using energy; the bill charges energy in kilowatt-hours.</p><div class="f">DC / resistive:   P = V × I = I²R = V²/R
 Single-phase AC:  P = V × I × cosφ
@@ -69,3 +133,5 @@ const LAWS=[
 {k:'card',id:'kcl',t:{ar:'قانونا كيرشوف',en:"Kirchhoff's laws"},f:'ΣI داخل = ΣI خارج      ΣV حلقة = 0',ex:{ar:'ما يدخل العقدة يخرج منها، وانخفاضات الجهد تساوي المصدر',en:'What enters a node leaves it; voltage drops equal the source'},tip:{ar:'مثل تقاطع الماء: لا يضيع شيء.',en:'Like a water junction: nothing is lost.'}},
 {k:'card',id:'pf',t:{ar:'المكثفات المطلوبة',en:'Capacitor sizing'},f:'Qc = P × (tanφ1 − tanφ2)',ex:{ar:'100kW من 0.75 إلى 0.95 ← ≈ 55 kVAR',en:'100 kW from 0.75 to 0.95 → ≈ 55 kVAR'},tip:{ar:'الفرق بين الظلّين × القدرة الفعلية.',en:'Difference of the tangents × real power.'}}
 ];
+
+;(function(){const X={"trafo": "<h4>Instrument transformers & construction</h4><p><b>CT</b> reduces current (e.g. 2000/1) and <b>VT</b> reduces voltage (e.g. 220kV/110V) for meters and relays. Oil transformers have a conservator and Buchholz relay; dry types are resin-cast for indoor use. See the \"Transformer testing\" lesson for tests.</p>", "testing": "<h4>Expanded from the field files</h4><p>Motor insulation per IEEE 43: &lt;1 kV ≥5 MΩ at 500 V, &gt;1 kV ≥100 MΩ, PI = R10/R1 ≥ 2. For MV cables use 5 kV megger and the 1 MΩ/kV rule; see the new lessons on transformer, cable and breaker testing.</p>", "cables": "<h4>Insulation temperatures</h4><p>PVC: 70°C continuous / 160°C short circuit. XLPE: 90°C / 250°C — so XLPE carries more current for the same size. MV cables are covered in their own lesson.</p>"};for(const k in X)if(LESSONS_EN[k])LESSONS_EN[k].b+=X[k]})();
